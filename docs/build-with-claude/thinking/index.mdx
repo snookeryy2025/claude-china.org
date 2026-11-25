@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Excludes [Covered Models](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -44,7 +44,7 @@ featureMetadata:
 
 一次性作答的模型必须第一次就把所有事情做对：没有草稿，没有检查，也无法中途改变方法。对于证明、棘手的 bug 或漫长的智能体任务，第一种方法往往不是最好的。
 
-思考消除了这一限制。当思考处于活动状态时，Claude 会在回答之前用自己的语言梳理问题：它会重述所问的内容、尝试不同方法、检查中间结果，并放弃站不住脚的路径。这种预先思考以 `thinking` 内容块的形式出现在响应之前，Claude 会借助它生成最终答案。这就是为什么思考能提升复杂任务的表现，例如数学、编程、分析和长时间运行的智能体工作——在这些任务中，答案的质量取决于中间过程，否则这些过程会被压缩进响应本身或被跳过。
+“Thinking”（思考）消除了这一限制。当思考处于活动状态时，Claude 会在回答之前用自己的语言梳理问题：它会重述所问的内容、尝试不同方法、检查中间结果，并放弃站不住脚的路径。这种预先思考以 `thinking` 内容块的形式出现在响应之前，Claude 会借助它生成最终答案。这就是为什么思考能提升复杂任务的表现，例如数学、编程、分析和长时间运行的智能体工作——在这些任务中，答案的质量取决于中间过程，否则这些过程会被压缩进响应本身或被跳过。
 
 思考是有成本的：Claude 用于推理的令牌按输出令牌计费，即使思考文本没有返回给您也是如此，并且它们与响应文本一起计入 `max_tokens`。本页介绍思考在整个 API 中的行为方式：如何开启思考、读取其输出，以及管理它与工具、流式传输、缓存和上下文窗口之间的交互。
 
@@ -82,27 +82,27 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
 
 在大多数模型上，思考默认开启，或者只需一个参数即可开启。下表展示了每个模型对请求可发送的每种 `thinking` 值的处理方式。400 错误表示 API 拒绝该请求，[思考故障排除](/docs/build-with-claude/thinking-troubleshooting)列出了每种错误及其修复方法。
 
-| 模型                    | 无 `thinking` 字段 | `"adaptive"` | `"enabled"` 配合 `budget_tokens` | `"between_tools"`          | `"disabled"`             |
-| --------------------- | --------------- | ------------ | ------------------------------ | -------------------------- | ------------------------ |
-| Claude Opus 5.5       | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Sonnet 5.5     | 自适应思考           | 自适应思考        | 400 错误                         | 在 `high` effort 或以下时关闭预先思考 | 400 错误                   |
-| Claude Haiku 5.5      | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 在 `high` effort 或以下时关闭思考 |
-| Claude Fable 5.2      | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Mythos 5.2     | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Fable 5.1      | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Mythos 5.1     | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Fable 5        | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Mythos 5       | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 400 错误                   |
-| Claude Opus 5         | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 在 `high` effort 或以下时关闭思考 |
-| Claude Sonnet 5       | 自适应思考           | 自适应思考        | 400 错误                         | 400 错误                     | 关闭思考                     |
-| Claude Opus 4.8       | 关闭思考            | 自适应思考        | 400 错误                         | 400 错误                     | 关闭思考                     |
-| Claude Opus 4.7       | 关闭思考            | 自适应思考        | 400 错误                         | 400 错误                     | 关闭思考                     |
-| Claude Mythos Preview | 自适应思考           | 自适应思考        | 扩展思考                           | 400 错误                     | 400 错误                   |
-| Claude Opus 4.6       | 关闭思考            | 自适应思考        | 扩展思考（已弃用）                      | 400 错误                     | 关闭思考                     |
-| Claude Sonnet 4.6     | 关闭思考            | 自适应思考        | 扩展思考（已弃用）                      | 400 错误                     | 关闭思考                     |
-| Claude Opus 4.5       | 关闭思考            | 400 错误       | 扩展思考                           | 400 错误                     | 关闭思考                     |
-| Claude Sonnet 4.5     | 关闭思考            | 400 错误       | 扩展思考                           | 400 错误                     | 关闭思考                     |
-| Claude Haiku 4.5      | 关闭思考            | 400 错误       | 扩展思考                           | 400 错误                     | 关闭思考                     |
+| 模型 | 无 `thinking` 字段 | `"adaptive"` | `"enabled"` 配合 `budget_tokens` | `"between_tools"` | `"disabled"` |
+| ----- | ----- | ----- | ----- | ----- | ----- |
+| Claude Opus 5.5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Sonnet 5.5 | 自适应思考 | 自适应思考 | 400 错误 | 在 `high` effort 或以下时关闭预先思考 | 400 错误 |
+| Claude Haiku 5.5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭思考 |
+| Claude Fable 5.2 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Mythos 5.2 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Fable 5.1 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Mythos 5.1 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Fable 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Mythos 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
+| Claude Opus 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭思考 |
+| Claude Sonnet 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 关闭思考 |
+| Claude Opus 4.8 | 关闭思考 | 自适应思考 | 400 错误 | 400 错误 | 关闭思考 |
+| Claude Opus 4.7 | 关闭思考 | 自适应思考 | 400 错误 | 400 错误 | 关闭思考 |
+| Claude Mythos Preview | 自适应思考 | 自适应思考 | 扩展思考 | 400 错误 | 400 错误 |
+| Claude Opus 4.6 | 关闭思考 | 自适应思考 | 扩展思考（已弃用） | 400 错误 | 关闭思考 |
+| Claude Sonnet 4.6 | 关闭思考 | 自适应思考 | 扩展思考（已弃用） | 400 错误 | 关闭思考 |
+| Claude Opus 4.5 | 关闭思考 | 400 错误 | 扩展思考 | 400 错误 | 关闭思考 |
+| Claude Sonnet 4.5 | 关闭思考 | 400 错误 | 扩展思考 | 400 错误 | 关闭思考 |
+| Claude Haiku 4.5 | 关闭思考 | 400 错误 | 扩展思考 | 400 错误 | 关闭思考 |
 
 表中，"在 `high` effort 或以下"表示该请求在 `low`、`medium` 和 `high` effort 下有效，而在 `xhigh` 或 `max` 下返回 400 错误。
 
@@ -561,7 +561,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   在极少数需要访问完整思考输出的情况下，请[联系 Anthropic 销售团队](mailto:sales@anthropic.com)。
 </Note>
 
-要查看模型的推理，请读取 `thinking` 块，而不是在响应文本中通过提示索取推理。在 Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 和 Claude Fable 5 上，试图将模型的内部推理作为响应文本的一部分引出的请求可能会被拒绝，并返回 `stop_details.category: "reasoning_extraction"`。有关字段参考，请参阅[拒绝的样子](/docs/build-with-claude/refusals-and-fallback#refusal-response)；有关应改为请求的内容，请参阅[将推理保留在思考块中](/docs/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+要查看模型推理的摘要，请在将 `display` 设置为 `"summarized"` 的情况下读取 `thinking` 块，而不是在响应文本中通过提示索取推理。某些模型可能会拒绝要求将其内部推理作为响应文本一部分的请求。该拒绝带有 `stop_details.category: "reasoning_extraction"`。有关这些模型的列表以及应改为请求的内容，请参阅[将推理保留在思考块中](/docs/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。有关字段参考，请参阅[拒绝的样子](/docs/build-with-claude/refusals-and-fallback#refusal-response)。
 
 ### 流式传输思考
 
@@ -1004,7 +1004,22 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
   连续的工具调用并不需要交错思考。无论是否使用交错思考，Claude 都可以串联工具调用。交错改变的是思考块在工具调用之间出现的位置，而不是工具调用能否串联。
 </Note>
 
-使用自适应思考时，交错思考在所有支持自适应思考的模型上都会自动启用。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Opus 4.8 和 Claude Opus 4.7 上，工具调用之间的推理始终出现在思考块中。Claude Haiku 4.5 不支持交错思考。在使用手动扩展思考的模型上，交错需要 beta 标头，并且会改变思考预算的计算方式。[手动模式下的交错思考](/docs/build-with-claude/extended-thinking#interleaved-thinking)介绍了各模型的规则以及特定平台的标头行为。
+使用自适应思考时，交错思考在[所有支持自适应思考的模型](/docs/build-with-claude/thinking#configuring-thinking)上都会自动启用。在以下模型上，工具调用之间的推理始终出现在思考块中：
+
+* Claude Fable 5.2
+* Claude Mythos 5.2
+* Claude Fable 5.1
+* Claude Mythos 5.1
+* Claude Fable 5
+* Claude Mythos 5
+* Claude Mythos Preview
+* Claude Opus 5.5
+* Claude Opus 5
+* Claude Sonnet 5.5
+* Claude Opus 4.8
+* Claude Opus 4.7
+
+在使用手动扩展思考的模型上，交错需要 beta 标头，并且会改变思考预算的计算方式。[手动模式下的交错思考](/docs/build-with-claude/extended-thinking#interleaved-thinking)介绍了各模型的规则以及特定平台的标头行为。
 
 使用交错思考时，思考额度可以跨越整个助手轮次，而不是单个响应。交错思考仅支持[通过 Messages API 使用的工具](/docs/agents-and-tools/tool-use/overview)。
 
@@ -1016,15 +1031,15 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 
 进度更新块包含的内容取决于 [`display`](/docs/build-with-claude/thinking#controlling-thinking-display)：
 
-| `display`              | 推理块             | 进度更新块           |
-| ---------------------- | --------------- | --------------- |
+| `display` | 推理块 | 进度更新块 |
+| ----- | ----- | ----- |
 | `"omitted"`（这些模型上的默认值） | `thinking` 字段为空 | `thinking` 字段为空 |
-| `"updates"`（beta）      | `thinking` 字段为空 | 摘要文本            |
-| `"summarized"`         | 摘要文本            | 摘要文本，无法与推理块区分   |
+| `"updates"`（beta） | `thinking` 字段为空 | 摘要文本 |
+| `"summarized"` | 摘要文本 | 摘要文本，无法与推理块区分 |
 
 在 Claude Sonnet 5.5 上，最低的思考设置是 `thinking: {type: "between_tools"}`。它会关闭预先思考，并且每个进度更新都会附带摘要文本返回，就像在 `display: "updates"` 下一样。`between_tools` 仅在 [effort](/docs/build-with-claude/effort) 为 `high` 或以下时被接受。在 `xhigh` 或 `max` 下，使用该设置的请求会返回 400 错误。`between_tools` 不接受任何其他字段：与其一起发送 `display`、`budget_tokens` 或 `block_binding` 都会返回 400 错误。该设置适用于所有提供 Claude Sonnet 5.5 的平台。请原样传回这些块：您传回的进度更新块会为模型提供它所编写的完整说明，而不是摘要。
 
-对于隐藏推理、并在每一步向用户显示状态行的智能体界面，请使用 `display: "updates"`。在该设置下，任何带有非空文本的 `thinking` 块都是进度更新，因此只渲染这些块即可。该功能处于 beta 阶段，需要 beta 标头 `thinking-display-updates-2026-08-18`（要在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 或 Microsoft Foundry 上发送该标头，请参阅[其他平台上的 beta 功能](/docs/api/beta-headers#beta-features-on-other-platforms)）。如果没有该标头，该值会被拒绝，并返回与未知 `display` 值相同的 400 `invalid_request_error`。
+对于隐藏推理、并在每一步向用户显示状态行的智能体界面，请使用 `display: "updates"`。在该设置下，任何带有非空文本的 `thinking` 块都是进度更新，因此只渲染这些块即可。该功能处于 beta 阶段，需要 beta 标头 `thinking-display-updates-2026-08-18`。要在云平台上发送该标头，请参阅[其他平台上的 beta 功能](/docs/api/beta-headers#beta-features-on-other-platforms)。如果没有该标头，API 会拒绝该值，并返回与未知 `display` 值相同的 400 `invalid_request_error`。
 
 ```json
 {
@@ -1203,7 +1218,8 @@ User: [Text response, cache=True]
 * 在[流式传输响应](/docs/build-with-claude/thinking#streaming-thinking)时，签名会在 `content_block_stop` 事件之前，作为 `content_block_delta` 事件中的 `signature_delta` 到达。
 * Claude 4 及更高版本模型中的 `signature` 值明显比之前的模型更长。
 * `signature` 字段是不透明的：请勿解释或解析它。
-* `signature` 值在各平台之间兼容，包括 Claude API、[Amazon Bedrock (`bedrock-mantle`)](/docs/build-with-claude/claude-in-amazon-bedrock) 和 [Claude Models on Google Cloud (Google managed)](/docs/build-with-claude/claude-models-on-google-cloud/google-managed)。在一个平台上生成的值可以在另一个平台上使用，但来自 Claude Sonnet 5.5、Claude Haiku 5.5、Claude Fable 5.2 和 Claude Mythos 5.2 的思考块仅在生成它们的账户或与之关联的账户中有效。请参阅[账户和云平台](/docs/build-with-claude/preserved-thinking#account-bound-thinking)。
+* `signature` 值在各平台之间兼容：在一个平台上生成的值可以在另一个平台上使用。
+* 来自某些模型的思考块是例外。它们仅在生成它们的账户或与之关联的账户中有效。有关这些模型，请参阅[账户和云平台](/docs/build-with-claude/preserved-thinking#account-bound-thinking)。
 
 ## 已编辑的思考块
 
@@ -1236,27 +1252,27 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 
 每个模型接受的 `max_tokens` 上限如下所列。在 [Message Batches API](/docs/build-with-claude/batch-processing#extended-output-beta) 上，`output-300k-2026-03-24` [beta 标头](/docs/api/beta-headers)会为列出了批处理上限的模型提高该上限。
 
-| 模型                 | 最大输出 tokens | 批处理测试版上限 |
-| :-------------------- | :---------------- | :------------------- |
-| Claude Fable 5.2      | 128K              | —                    |
-| Claude Mythos 5.2     | 128K              | —                    |
-| Claude Fable 5.1      | 128K              | —                    |
-| Claude Mythos 5.1     | 128K              | —                    |
-| Claude Fable 5        | 128K              | —                    |
-| Claude Mythos 5       | 128K              | —                    |
-| Claude Mythos Preview | 128K              | Not available        |
-| Claude Opus 5.5       | 128K              | 300K                 |
-| Claude Opus 5         | 128K              | 300K                 |
-| Claude Opus 4.8       | 128K              | 300K                 |
-| Claude Opus 4.7       | 128K              | 300K                 |
-| Claude Opus 4.6       | 128K              | 300K                 |
-| Claude Opus 4.5       | 64K               | Not available        |
-| Claude Sonnet 5.5     | 128K              | 300K                 |
-| Claude Sonnet 5       | 128K              | 300K                 |
-| Claude Sonnet 4.6     | 128K              | 300K                 |
-| Claude Sonnet 4.5     | 64K               | Not available        |
-| Claude Haiku 5.5      | 128K              | 300K                 |
-| Claude Haiku 4.5      | 64K               | Not available        |
+| Model | Max output tokens | Batches beta ceiling |
+| :---- | :---- | :---- |
+| Claude Fable 5.2 | 128K | — |
+| Claude Mythos 5.2 | 128K | — |
+| Claude Fable 5.1 | 128K | — |
+| Claude Mythos 5.1 | 128K | — |
+| Claude Fable 5 | 128K | — |
+| Claude Mythos 5 | 128K | — |
+| Claude Mythos Preview | 128K | Not available |
+| Claude Opus 5.5 | 128K | 300K |
+| Claude Opus 5 | 128K | 300K |
+| Claude Opus 4.8 | 128K | 300K |
+| Claude Opus 4.7 | 128K | 300K |
+| Claude Opus 4.6 | 128K | 300K |
+| Claude Opus 4.5 | 64K | Not available |
+| Claude Sonnet 5.5 | 128K | 300K |
+| Claude Sonnet 5 | 128K | 300K |
+| Claude Sonnet 4.6 | 128K | 300K |
+| Claude Sonnet 4.5 | 64K | Not available |
+| Claude Haiku 5.5 | 128K | 300K |
+| Claude Haiku 4.5 | 64K | Not available |
 
 如需以编程方式读取模型的限制，请参阅[使用 Models API](/docs/models/overview#using-the-models-api)。
 
@@ -1299,8 +1315,8 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 * 可用性：默认开启
 * 用法：在接受该值的模型上，`thinking: {"type": "disabled"}` 会将其关闭。在默认关闭的模型上，设置 `thinking` 即可将其开启。
 
-| 状态 | 云平台     |
-| -- | ------- |
+| 状态 | 云平台 |
+| ----- | ----- |
 | 可用 | 所有支持的平台 |
 
 #### [Managed Agents](/docs/managed-agents/overview)
@@ -1308,17 +1324,17 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 * 可用性：始终开启
 * 用法：由 Managed Agents 设置思考配置；智能体定义中没有 `thinking` 字段。
 
-| 状态 | 云平台     |
-| -- | ------- |
+| 状态 | 云平台 |
+| ----- | ----- |
 | 可用 | 所有支持的平台 |
 
 ### 数据处理
 
 [数据处理概览](/docs/manage-claude/api-and-data-retention#feature-eligibility)
 
-| 项目 | 零数据保留                                                                                                                                     | HIPAA |
-| -- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格  |
+| 项目 | 零数据保留 | HIPAA |
+| ----- | ----- | ----- |
+| 状态 | 具备资格（不包括 [涵盖的模型](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
 
 适用的端点：
 

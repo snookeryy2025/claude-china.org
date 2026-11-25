@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Excludes [Covered Models](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -31,7 +31,7 @@ featureMetadata:
       note: 工作区地域不可配置；其中的 Managed Agents 会话以工作区地域 “us” 运行。
     Claude Models on Google Cloud (Anthropic managed):
       availability: stable
-      note: 工作区地域不可配置。
+      note: 工作区地域和工作区的推理地域设置均不可配置。
 ---
 
 **API 支持**：用法因产品而异。
@@ -52,10 +52,10 @@ featureMetadata:
 
 `inference_geo` 参数控制特定 API 请求的模型推理运行位置。可将其添加到任何 `POST /v1/messages` 调用中。
 
-| 值          | 描述                                |
-| ---------- | --------------------------------- |
+| 值 | 描述 |
+| ----- | ----- |
 | `"global"` | 默认值。推理可能在任何可用的地理位置运行，以获得最佳性能和可用性。 |
-| `"us"`     | 推理仅在位于美国的基础设施上运行。                 |
+| `"us"` | 推理仅在位于美国的基础设施上运行。 |
 
 ### API 用法
 
@@ -251,7 +251,7 @@ featureMetadata:
 
 ### 模型可用性
 
-`inference_geo` 参数在 Claude 4.6 及更高版本的模型上受支持。在 Claude Opus 4.5、Claude Sonnet 4.5（已弃用）、Claude Haiku 4.5 或更早的模型上使用 `inference_geo` 的请求会返回 400 错误。
+`inference_geo` 参数在 Claude 4.6 及更高版本的模型上受支持。在更早的模型上使用 `inference_geo` 的请求会返回 400 错误。
 
 <Note>
   `inference_geo` 参数可在 Claude API（第一方）、[Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws) 和 [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上使用。在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，推理区域由端点 URL 或推理配置文件决定，因此 `inference_geo` 不适用。在 [Microsoft Foundry 中的 Claude](/docs/build-with-claude/claude-in-microsoft-foundry) 上，`inference_geo` 同样不适用：托管在 Azure 上的部署可以改用 US Data Zone Standard 部署类型，该类型将推理保持在美国境内。`inference_geo` 参数也无法通过 [OpenAI SDK 兼容性端点](/docs/cli-sdks-libraries/libraries/openai-sdk)使用。
@@ -261,10 +261,19 @@ featureMetadata:
 
 工作区设置还支持限制可用的推理地理位置：
 
-* **`allowed_inference_geos`：** 限制工作区可以使用的地理位置。如果请求指定的 `inference_geo` 不在此列表中，API 将返回错误。
-* **`default_inference_geo`：** 设置请求中省略 `inference_geo` 时的回退地理位置。单个请求可以通过显式设置 `inference_geo` 来覆盖此设置。
+* **`allowed_inference_geos`：** 限制工作区可以使用的地理位置。如果请求指定的 `inference_geo` 不在此列表中，API 将返回 400 错误。
+* **`default_inference_geo`：** 设置请求中省略 `inference_geo` 时的回退地理位置。它必须是允许的地理位置之一。请求可以使用任何其他允许的地理位置来覆盖它。
 
-这些设置可以通过 Console 或 [Admin API](/docs/manage-claude/admin-api) 在 `data_residency` 字段下进行配置。
+要在 Claude Console 中更改这些设置：
+
+1. 前往[数据驻留](https://platform.claude.com/settings/data-residency)页面（`platform.claude.com/settings/data-residency`）。如果打开的是**数据控制**页面，请找到其中的**数据驻留**部分。
+2. 从**数据驻留**标题旁边的下拉菜单中选择工作区。
+3. 在**推理地理位置**下，从**已允许**下拉菜单中选择允许的地理位置，并从**默认**下拉菜单中选择回退地理位置。
+4. 点击**保存**，然后点击**确认**。
+
+如果这些菜单缺失或处于禁用状态，则您的角色可能不允许进行此更改。请让组织管理员进行更改。
+
+要使用 [Admin API](/docs/manage-claude/admin-api) 设置它们，请将这两个字段放在 [Create Workspace](/docs/api/organization/workspaces/create) 或 [Update Workspace](/docs/api/organization/workspaces/update) 请求的 `data_residency` 对象中。在更新请求中，您省略的字段会保留其原有值。
 
 <Note>
   **Claude Models on Google Cloud (Anthropic managed)：** 每个工作区都允许所有推理地理位置，并使用 `"global"` 作为其默认推理地理位置。Claude Console 将这两项设置显示为只读。如需仅在美国进行推理，请在每个请求上设置 `inference_geo: "us"`。
@@ -323,8 +332,8 @@ featureMetadata:
 
 您的工作区已自动迁移：
 
-| 旧版设置         | 新的等效设置                                                         |
-| ------------ | -------------------------------------------------------------- |
+| 旧版设置 | 新的等效设置 |
+| ----- | ----- |
 | 退出全局路由（仅限美国） | `allowed_inference_geos: ["us"]`、`default_inference_geo: "us"` |
 
 所有使用您工作区密钥的 API 请求将继续在位于美国的基础设施上运行。无需执行任何操作即可保持您当前的行为。
@@ -370,23 +379,24 @@ featureMetadata:
 * 可用性：可用
 * 用法：在每个请求中设置 `inference_geo`，或为工作区设置默认值。
 
-| 状态             | 云平台                                                                                                                                                           | 模型                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 可用             | Claude API                                                                                                                                                    | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Mythos 5.2](/docs/models/mythos-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Mythos 5.1](/docs/models/mythos-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Mythos 5](/docs/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
-| 可用<sup>1</sup> | [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws)                                                     | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview)                                                                                                                                                                                                                                                                                            |
-| 可用<sup>1</sup> | [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Mythos 5.2](/docs/models/mythos-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview)                                                                                                                                                                                                    |
+| 状态 | 云平台 | 模型 |
+| ----- | ----- | ----- |
+| 可用 | Claude API | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Mythos 5.2](/docs/models/mythos-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Mythos 5.1](/docs/models/mythos-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Mythos 5](/docs/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
+| 可用<sup>1</sup> | [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
+| 可用<sup>2</sup> | [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Mythos 5.2](/docs/models/mythos-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Mythos 5.1](/docs/models/mythos-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Mythos 5](/docs/models/mythos-5/overview), [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
 
 1. 工作区地域不可配置。
+2. 工作区地域和工作区的推理地域设置均不可配置。
 
 #### [Managed Agents](/docs/managed-agents/overview)
 
 * 可用性：可用
 * 用法：在智能体的模型配置中固定 `inference_geo`，并在创建会话时按会话覆盖它。未固定的智能体遵循工作区默认值。
 
-| 状态             | 云平台                                                                                                       | 模型                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| -------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 可用             | Claude API                                                                                                | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Mythos 5.2](/docs/models/mythos-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Mythos 5.1](/docs/models/mythos-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Mythos 5](/docs/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
-| 可用<sup>1</sup> | [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview)                                                                                                                                                                                                                                                                                            |
+| 状态 | 云平台 | 模型 |
+| ----- | ----- | ----- |
+| 可用 | Claude API | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Mythos 5.2](/docs/models/mythos-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Mythos 5.1](/docs/models/mythos-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Mythos 5](/docs/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
+| 可用<sup>1</sup> | [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](/docs/models/fable-5-2/overview), [Claude Fable 5.1](/docs/models/fable-5-1/overview), [Claude Fable 5](/docs/models/fable-5/overview), [Claude Opus 5.5](/docs/models/opus-5-5/overview), [Claude Opus 5](/docs/models/opus-5/overview), [Claude Sonnet 5.5](/docs/models/sonnet-5-5/overview), [Claude Sonnet 5](/docs/models/sonnet-5/overview), [Claude Haiku 5.5](/docs/models/haiku-5-5/overview), [Claude Opus 4.8](/docs/models/opus-4-8/overview), [Claude Opus 4.7](/docs/models/opus-4-7/overview), [Claude Opus 4.6](/docs/models/opus-4-6/overview), [Claude Sonnet 4.6](/docs/models/sonnet-4-6/overview) |
 
 1. 工作区地域不可配置；其中的 Managed Agents 会话以工作区地域 “us” 运行。
 
@@ -394,9 +404,9 @@ featureMetadata:
 
 [数据处理概览](/docs/manage-claude/api-and-data-retention#feature-eligibility)
 
-| 项目 | 零数据保留                                                                                                                                     | HIPAA |
-| -- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格  |
+| 项目 | 零数据保留 | HIPAA |
+| ----- | ----- | ----- |
+| 状态 | 具备资格（不包括 [涵盖的模型](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
 
 适用的端点：
 

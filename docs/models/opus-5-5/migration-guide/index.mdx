@@ -302,10 +302,17 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
 ### Claude Opus 4.7 或更早版本
 
 * 在您自己的评估上重新进行 [effort](/docs/build-with-claude/effort) 扫描，而不是沿用为早期模型调优的设置。
+
 * 移除所有上下文窗口 beta 标头。
+
 * 如果您通过重建对话历史来更新指令，请改用对话中途的系统消息。重建之后，请求可能会收到 400 错误，并且会失去提示缓存命中。
+
 * 验证您的停止原因处理逻辑在拒绝时会读取 `stop_details`。
-* 如果您想使用 Claude Opus 4.7 会拒绝的快速模式，请在您的 Claude API 请求上设置 `speed: "fast"`。
+
+* 如果您想使用 Claude Opus 4.7 会拒绝的快速模式，请检查[快速模式的可用性](/docs/build-with-claude/fast-mode#feature-availability)是否列出了您的平台。然后，将其开启：
+
+  * **Microsoft Foundry：** 将请求发送到快速模式模型的部署。
+  * **其他平台：** 设置 `speed: "fast"`。
 
 ### Claude Opus 4.6 或更早版本
 
@@ -1210,7 +1217,9 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
 
 4. **拒绝停止详情：** 当模型拒绝请求时，Claude Opus 5.5 会在返回 `refusal` 停止原因的同时，返回一个指明拒绝类别的 `stop_details` 对象。您无法关闭它。Claude Opus 4.7 也返回相同的对象，因此如果您的停止原因处理逻辑已经读取该对象，则无需更改。如果尚未读取，请参阅[停止原因与回退](/docs/build-with-claude/handling-stop-reasons)。Claude Opus 5.5 会在更多类别中拒绝请求；请参阅[安全分类器和回退](/docs/models/opus-5-5/migration-guide#safety-classifiers-and-fallback)。
 
-5. **快速模式：** Claude Opus 5.5 在 Claude API 和[部分云平台](/docs/build-with-claude/fast-mode#feature-availability)上支持[快速模式](/docs/build-with-claude/fast-mode)。快速模式在 Claude Opus 4.7 上不可用，在该模型上带有 `speed: "fast"` 的请求会返回错误。要在 Claude API 上使用它，请在您的请求中设置 `speed: "fast"`。
+5. **快速模式：** Claude Opus 5.5 在 Claude API 和[部分云平台](/docs/build-with-claude/fast-mode#feature-availability)上支持[快速模式](/docs/build-with-claude/fast-mode)。快速模式在 Claude Opus 4.7 上不可用，在该模型上带有 `speed: "fast"` 的请求会返回错误。
+
+   要使用快速模式，请在您的请求中设置 `speed: "fast"`。在 Microsoft Foundry 上，请改为将请求发送到快速模式模型的部署。
 
 6. **计算机使用工具集和浏览器使用工具：** Claude Opus 5.5 支持以 `computer_toolset_20260801` 工具集形式提供的[计算机使用](/docs/agents-and-tools/tool-use/computer-use-tool)，以及用于网页内任务的[浏览器使用工具](/docs/agents-and-tools/tool-use/browser-use-tool)。Claude Opus 4.7 两者均不支持。要将 `computer_20251124` 集成迁移到该工具集，请参阅[计算机使用的破坏性变更](/docs/models/opus-5-5/migration-guide#computer-use-toolset)。
 

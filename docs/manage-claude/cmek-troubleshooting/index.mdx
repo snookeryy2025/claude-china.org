@@ -6,7 +6,7 @@ description: 查找 CMEK 错误消息、验证失败或意外日志条目的原�
 
 Claude Console 中的**验证**、claude.ai 上的**添加**以及 Admin API 的 validate 调用都会运行相同的检查。当检查失败时（在 Claude Console 中显示**连接失败**），请参阅 [AWS KMS](/docs/manage-claude/cmek-troubleshooting#aws-kms)、[Google Cloud KMS](/docs/manage-claude/cmek-troubleshooting#google-cloud-kms) 或 [Azure Key Vault](/docs/manage-claude/cmek-troubleshooting#azure-key-vault) 的原因。
 
-如果某项功能停止工作，它可能是客户管理的加密密钥（CMEK）会关闭的功能之一。请查看 [Claude 平台 列表](/docs/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed)或 [Claude Enterprise 列表](/docs/manage-claude/cmek-coverage-claude-enterprise#turned-off-or-changed)。
+如果某项功能停止工作，它可能是客户管理的加密密钥（CMEK）会关闭的功能之一。请查看 [Claude Platform 列表](/docs/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed)或 [Claude Enterprise 列表](/docs/manage-claude/cmek-coverage-claude-enterprise#turned-off-or-changed)。
 
 如果这里的内容都不适用，请联系您的 Anthropic 客户团队。
 
@@ -45,11 +45,11 @@ The workspace's customer-managed encryption key could not be reached. Try again 
 
 ## 验证失败：AWS KMS
 
-| 原因                  | 修复方法                                                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 组织 ID 错误            | `org_uuid` 条件必须列出[您的 Anthropic 组织 ID](/docs/manage-claude/cmek-aws-kms#prerequisites)，即不带 `org_` 前缀的 UUID。 |
-| 策略中缺少某个工作区          | `compartment_uuid` 条件必须[列出该密钥所附加到的每个工作区的分区 ID](/docs/manage-claude/cmek-aws-kms-workspaces)。               |
-| 通过 IAM 而非密钥策略授予访问权限 | Anthropic 的角色需要在[密钥策略本身](/docs/manage-claude/cmek-aws-kms#key-policy)中获得访问权限。                              |
+| 原因 | 修复方法 |
+| ----- | ----- |
+| 组织 ID 错误 | `org_uuid` 条件必须列出[您的 Anthropic 组织 ID](/docs/manage-claude/cmek-aws-kms#prerequisites)，即不带 `org_` 前缀的 UUID。 |
+| 策略中缺少某个工作区 | `compartment_uuid` 条件必须[列出该密钥所附加到的每个工作区的分区 ID](/docs/manage-claude/cmek-aws-kms-workspaces)。 |
+| 通过 IAM 而非密钥策略授予访问权限 | Anthropic 的角色需要在[密钥策略本身](/docs/manage-claude/cmek-aws-kms#key-policy)中获得访问权限。 |
 
 要打印密钥策略，请运行：
 
@@ -83,11 +83,11 @@ aws kms get-key-policy \
 
 ## 验证失败：Google Cloud KMS
 
-| 原因           | 修复方法                                                                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 组织标记错误       | 密钥需要带有[组织标记](/docs/manage-claude/cmek-google-cloud-kms#organization-label)，其中包含小写形式的您的 Anthropic 组织 ID。 |
-| 网域限制共享       | 此组织策略会阻止向 Anthropic 的服务账号授权。[添加例外](/docs/manage-claude/cmek-google-cloud-kms#prerequisites)。            |
-| 已禁用或已销毁的密钥版本 | 密钥的主版本必须处于启用状态。                                                                                                                          |
+| 原因 | 修复方法 |
+| ----- | ----- |
+| 组织标记错误 | 密钥需要带有[组织标记](/docs/manage-claude/cmek-google-cloud-kms#organization-label)，其中包含小写形式的您的 Anthropic 组织 ID。 |
+| 网域限制共享 | 此组织策略会阻止向 Anthropic 的服务账号授权。[添加例外](/docs/manage-claude/cmek-google-cloud-kms#prerequisites)。 |
+| 已禁用或已销毁的密钥版本 | 密钥的主版本必须处于启用状态。 |
 
 要检查授权，请运行：
 
@@ -100,22 +100,24 @@ gcloud kms keys get-iam-policy <your-key-name> \
 
 ## 验证失败：Azure Key Vault
 
-| 原因                    | 修复方法                                                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 组织标签错误                | 密钥的当前版本需要带有[组织标签](/docs/manage-claude/cmek-azure-key-vault#organization-tag)。                           |
-| 角色分配尚未生效              | 新的角色分配可能需要几分钟才能生效。请稍候，然后重试。                                                                                                              |
+| 原因 | 修复方法 |
+| ----- | ----- |
+| 组织标签错误 | 密钥的当前版本需要带有[组织标签](/docs/manage-claude/cmek-azure-key-vault#organization-tag)。 |
+| 角色分配尚未生效 | 新的角色分配可能需要几分钟才能生效。请稍候，然后重试。 |
 | 保管库的网络规则阻止了 Anthropic | 根据 [Anthropic 所需的保管库设置](/docs/manage-claude/cmek-azure-key-vault#check-your-vault-configuration)检查这些规则。 |
 
 ## 在 Claude Platform on AWS 上附加失败
 
 Claude Platform on AWS 没有**验证**步骤，因此密钥的问题会在您附加它时显现。
 
-| 原因      | 修复方法                                                                                                                                                                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 原因 | 修复方法 |
+| ----- | ----- |
 | 密钥策略不匹配 | 使用 [`get-key-policy` 命令](/docs/manage-claude/cmek-troubleshooting#aws-kms)打印密钥策略，并将其与[设置页面上的策略](/docs/manage-claude/cmek-claude-platform-on-aws#prepare-the-key-policy)进行比较。 |
-| 条件不匹配   | 任何 `EncryptionContext` 或 `aws:SourceArn` 条件都必须包含此工作区。                                                                                                                                                                                          |
-| 密钥状态或位置 | 密钥必须处于启用状态、为单区域密钥，并且与工作区位于同一 AWS 账户和区域中。                                                                                                                                                                                                       |
-| 缺少权限    | 您登录所用的主体需要对该密钥拥有 `kms:DescribeKey`、`kms:Encrypt` 和 `kms:Decrypt` 权限。                                                                                                                                                                           |
+| 密钥策略遗漏了该工作区 | 如果您的密钥策略列出了工作区，请[将此工作区添加到每个列表中](/docs/manage-claude/cmek-claude-platform-on-aws#add-a-workspace)。如果没有列出，请检查 [`aws:SourceArn` 条件](/docs/manage-claude/cmek-claude-platform-on-aws#source-arn-condition)是否与此工作区的 ARN 匹配。不要移除该条件。 |
+| 密钥策略具有 `aws:SourceAccount` 条件 | 请将其从两个服务主体语句中移除，并保留 `aws:SourceArn`。Anthropic 对您的密钥的调用仅发送源 ARN。 |
+| 在创建工作区时选择了密钥 | 列出工作区的密钥策略无法列出尚不存在的工作区。请在不选择密钥的情况下创建工作区，然后[将其添加到密钥策略中](/docs/manage-claude/cmek-claude-platform-on-aws#add-a-workspace)。 |
+| 密钥状态或位置 | 密钥必须处于启用状态、为单区域密钥，并且与工作区位于同一 AWS 账户和区域中。 |
+| 缺少权限 | 您登录所用的主体需要对该密钥拥有 `kms:DescribeKey`、`kms:Encrypt` 和 `kms:Decrypt` 权限。 |
 
 如果附加仍然失败，请在密钥所在账户的 CloudTrail 中查找被拒绝的 `kms:` 事件。该事件会显示调用主体，对于加密调用，还会显示加密上下文。修复该原因，然后再次点击**保存**。
 
@@ -127,11 +129,11 @@ Claude Platform on AWS 没有**验证**步骤，因此密钥的问题会在您�
 CMEK keys can only be attached to workspaces in this organization that have inference data retention enabled.
 ```
 
-[您的组织使用零数据保留（ZDR）](/docs/manage-claude/cmek-data-retention#zdr-organizations)，而密钥需要一个保留数据的工作区。请先将该工作区切换为**标准数据保留**。
+[您的组织使用旧版零数据保留（Legacy ZDR）](/docs/manage-claude/cmek-data-retention#zdr-organizations)，而密钥需要一个保留数据的工作区。请先将该工作区切换为**标准数据保留**。
 
 ### 工作区没有加密密钥设置
 
-只有[保留数据的工作区](/docs/manage-claude/cmek-data-retention#data-retention)才有此设置，因此请先为该工作区选择**标准数据保留**。ZDR 组织的默认工作区无法切换，因此请使用其他工作区。
+只有[保留数据的工作区](/docs/manage-claude/cmek-data-retention#data-retention)才有此设置，因此请先为该工作区选择**标准数据保留**。Legacy ZDR 组织的默认工作区无法切换，因此请使用其他工作区。
 
 ### 没有加密密钥部分
 
@@ -155,7 +157,7 @@ The encryption key couldn’t be added.
 
 ## CloudTrail 中的预期错误
 
-在 Claude 平台 和 Claude Enterprise 上，每当您验证密钥、将其附加到工作区或在 claude.ai 上查看它时，Anthropic 都会检查该密钥。每次检查都会在 CloudTrail 中添加四个预期的访问被拒绝错误。
+在 Claude Platform 和 Claude Enterprise 上，每当您验证密钥、将其附加到工作区或在 claude.ai 上查看它时，Anthropic 都会检查该密钥。每次检查都会在 CloudTrail 中添加四个预期的访问被拒绝错误。
 
 要将它们过滤掉，请同时匹配以下三个值：
 

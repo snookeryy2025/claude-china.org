@@ -5,7 +5,7 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
 ---
 
 <Note>
-  如需申请自托管 Claude Managed Agents 的访问权限，请联系您的 Anthropic 客户团队。
+  如需申请自托管 Claude Managed Agents 的访问权限，请联系您的 Anthropic 客户团队。如果您所属的 Claude Console 组织已获得访问权限，请[登录 Claude Console](https://platform.claude.com)并切换到该组织。然后重新加载此页面。
 </Note>
 
 在本快速入门中，您将使用 Docker Compose 在一台机器上启动自托管 Claude Managed Agents。Compose 栈包括服务器、其 PostgreSQL 数据库，以及一组 worker（即工作进程），每个会话都由 worker 在其专属的沙箱容器中运行。然后，您可以在终端中与智能体聊天，并确认其工具调用是在沙箱容器中运行的。随后，您可以在[您服务器上的控制台](/docs/managed-agents/self-hosted/console)中打开该会话。
@@ -33,7 +33,7 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
 
 ## 前提条件
 
-* **发布归档：** 如需申请下载权限，请联系您的 Anthropic 客户团队。
+* **发布归档：** 如需申请下载权限，请联系您的 Anthropic 客户团队。如果您的组织已拥有访问权限，请按照此页面顶部的说明操作。
 * **Claude API 密钥：** 服务器使用它进行模型调用。请在 [Claude Console](https://platform.claude.com/settings/keys) 中创建一个。
 * **Docker：** [最新版本的 Docker Engine](https://docs.docker.com/engine/install/)，以及 Compose 插件（`docker compose`，而不是旧版的 `docker-compose`）。
 * **至少有两个 CPU 的主机：** x86-64 或 Arm。在较小的主机上，请在创建 `.env` 时将 `CMA_SANDBOX_CPUS` 设置为其 CPU 数量。
@@ -214,6 +214,8 @@ docker compose down --remove-orphans
 该命令会删除容器并保留数据库。如需同时删除数据库，以及其中的所有智能体、会话和会话历史，请运行 `docker compose down --remove-orphans -v`。
 
 ## 故障排除
+
+* **`docker compose up` 停止并显示 `required variable CMA_PG_USER is missing a value`：** 如果是全新安装，请在 `.env` 中添加一行 `CMA_PG_USER=cma_server`，然后再次运行 `docker compose up --build -d`。如果是升级栈，请不要添加该行。请参阅[如果升级失败](/docs/managed-agents/self-hosted/upgrade#if-the-upgrade-fails)。
 
 * **您的归档中没有 `compose` 目录：** 该归档包含的是较早的发布版本，本页面的命令与其不匹配。请向您的 Anthropic 客户团队索取当前发布版本。如需将正在运行的部署迁移到当前发布版本，请参阅[升级自托管 Claude Managed Agents](/docs/managed-agents/self-hosted/upgrade)。
 

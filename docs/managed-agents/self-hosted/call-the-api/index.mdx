@@ -5,7 +5,7 @@ description: 将官方 SDK、cURL 或 ant CLI 指向您的自托管 Claude Manag
 ---
 
 <Note>
-  如需申请自托管 Claude Managed Agents 的访问权限，请联系您的 Anthropic 客户团队。
+  如需申请自托管 Claude Managed Agents 的访问权限，请联系您的 Anthropic 客户团队。如果您所属的 Claude Console 组织已获得访问权限，请[登录 Claude Console](https://platform.claude.com)并切换到该组织。然后重新加载此页面。
 </Note>
 
 自托管 Claude Managed Agents 服务器提供的 API 与 Anthropic 托管的 [Managed Agents](/docs/managed-agents/overview) 服务相同。您的代码使用官方 SDK、cURL 或 `ant` CLI 调用它。有两处变化：基础 URL 是您服务器的地址，API 密钥是您的[服务器 API 密钥](/docs/managed-agents/self-hosted#the-three-credentials)，而不是 Claude API 密钥。
@@ -619,7 +619,7 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
 
 对于您自己启动的 worker，请在发送需要输入文件的消息之前，将这些文件放入工作目录。之后再从中读取输出文件。
 
-当您自己为每个会话启动容器时，请将包含会话输入文件的目录挂载为容器的工作目录。容器退出后，从中收集输出文件。请参阅[为会话准备文件](/docs/managed-agents/self-hosted-sandboxes-workers#stage-files-for-a-session)。
+当您自己为每个会话启动容器时，请将包含会话输入文件的目录挂载为容器的工作目录。容器退出后，从中收集输出文件。请参阅[为会话准备文件](/docs/managed-agents/self-hosted-sandboxes-per-session#stage-files-for-a-session)。
 
 ## 在托管服务指南中查找更多示例
 
@@ -627,17 +627,17 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
 
 对于某些功能，您的服务器需要先进行设置，或者示例需要进行修改：
 
-| 任务               | 托管服务指南                                                                                                                                                     | 在您的服务器上                                                                                                                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 设置智能体的模型、系统提示和版本 | [定义您的智能体](/docs/managed-agents/agent-setup)                                                                               | 某些字段[取决于您的推理提供商](/docs/managed-agents/self-hosted/differences#differences-that-depend-on-your-inference-provider)。                                                                       |
-| 选择内置工具，或添加自定义工具  | [工具](/docs/managed-agents/tools)                                                                                          | 要使用 Web 工具，请先按照 [Web 工具需要服务器设置](/docs/managed-agents/self-hosted/differences#web-tools-need-a-server-setting)中的说明启用它们。具体有哪些工具取决于您的推理提供商。                                                 |
-| 连接 MCP 服务器并存储其令牌 | [MCP 连接器](/docs/managed-agents/mcp-connector)和[使用保管库进行身份验证](/docs/managed-agents/vaults) | 将 MCP 服务器的主机添加到 [MCP 服务器允许列表](/docs/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry)中。将令牌存储为 `static_bearer` 凭据。                                              |
-| 为智能体提供技能         | [技能](/docs/managed-agents/skills)                                                                                         | 将每个技能作为单独的文件上传，因为您的服务器会拒绝 zip 归档。该指南示例中的[预构建技能](/docs/managed-agents/self-hosted/differences#features-that-arent-available)不可用。                                                          |
-| 跨会话保留记忆          | [使用智能体记忆](/docs/managed-agents/memory)                                                                                    | 如果您运行自己的 worker，请为它们提供一个可写的 `/mnt/memory` 目录，详见[自托管沙箱中的记忆存储](/docs/managed-agents/self-hosted-sandboxes-memory)。                                                                         |
-| 将工作交给其他智能体       | [多智能体编排](/docs/managed-agents/multiagent-orchestration)                                                                   | 将该指南示例中的 `multiagent_20261001` 块替换为 [`coordinator` 块](/docs/managed-agents/self-hosted/differences#features-that-behave-differently)。                                                    |
-| 在 Git 仓库中工作      | [访问 GitHub](/docs/managed-agents/github)                                                                                  | 按照 [Git 仓库需要允许列表条目](/docs/managed-agents/self-hosted/differences#git-repositories-need-an-allowlist-entry)中的说明，在您服务器的设置中列出 Git 主机。该指南中的示例智能体还需要将 `api.githubcopilot.com` 加入 MCP 服务器允许列表。 |
-| 让评分器根据评分标准检查工作   | [定义结果](/docs/managed-agents/define-outcomes)                                                                              | 以文本形式发送评分标准。Files API 不可用，因此请从工作目录中[收集输出文件](/docs/managed-agents/self-hosted/call-the-api#move-data-in-and-out-of-a-session)。                                                            |
-| 跟踪会话并回答其工具调用     | [会话事件流](/docs/managed-agents/events-and-streaming)                                                                        | 该指南的第一个示例会在任何暂停时关闭事件流，因此请改为从[发送消息并读取回复](/docs/managed-agents/self-hosted/call-the-api#send-a-message-and-read-the-reply)中的循环开始。                                                          |
+| 任务 | 托管服务指南 | 在您的服务器上 |
+| ----- | ----- | ----- |
+| 设置智能体的模型、系统提示和版本 | [定义您的智能体](/docs/managed-agents/agent-setup) | 某些字段[取决于您的推理提供商](/docs/managed-agents/self-hosted/differences#differences-that-depend-on-your-inference-provider)。 |
+| 选择内置工具，或添加自定义工具 | [工具](/docs/managed-agents/tools) | 要使用 Web 工具，请先按照 [Web 工具需要服务器设置](/docs/managed-agents/self-hosted/differences#web-tools-need-a-server-setting)中的说明启用它们。具体有哪些工具取决于您的推理提供商。 |
+| 连接 MCP 服务器并存储其令牌 | [MCP 连接器](/docs/managed-agents/mcp-connector)和[使用保管库进行身份验证](/docs/managed-agents/vaults) | 将 MCP 服务器的主机添加到 [MCP 服务器允许列表](/docs/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry)中。将令牌存储为 `static_bearer` 凭据。 |
+| 为智能体提供技能 | [技能](/docs/managed-agents/skills) | 将每个技能作为单独的文件上传，因为您的服务器会拒绝 zip 归档。该指南示例中的[预构建技能](/docs/managed-agents/self-hosted/differences#features-that-arent-available)不可用。 |
+| 跨会话保留记忆 | [使用智能体记忆](/docs/managed-agents/memory) | 如果您运行自己的 worker，请为它们提供一个可写的 `/mnt/memory` 目录，详见[自托管沙箱中的记忆存储](/docs/managed-agents/self-hosted-sandboxes-memory)。 |
+| 将工作交给其他智能体 | [多智能体编排](/docs/managed-agents/multiagent-orchestration) | 将该指南示例中的 `multiagent_20261001` 块替换为 [`coordinator` 块](/docs/managed-agents/self-hosted/differences#features-that-behave-differently)。 |
+| 在 Git 仓库中工作 | [访问 GitHub](/docs/managed-agents/github) | 按照 [Git 仓库需要允许列表条目](/docs/managed-agents/self-hosted/differences#git-repositories-need-an-allowlist-entry)中的说明，在您服务器的设置中列出 Git 主机。该指南中的示例智能体还需要将 `api.githubcopilot.com` 加入 MCP 服务器允许列表。 |
+| 让评分器根据评分标准检查工作 | [定义结果](/docs/managed-agents/define-outcomes) | 以文本形式发送评分标准。Files API 不可用，因此请从工作目录中[收集输出文件](/docs/managed-agents/self-hosted/call-the-api#move-data-in-and-out-of-a-session)。 |
+| 跟踪会话并回答其工具调用 | [会话事件流](/docs/managed-agents/events-and-streaming) | 该指南的第一个示例会在任何暂停时关闭事件流，因此请改为从[发送消息并读取回复](/docs/managed-agents/self-hosted/call-the-api#send-a-message-and-read-the-reply)中的循环开始。 |
 
 [与托管服务之间的差异](/docs/managed-agents/self-hosted/differences)列出了完整清单。在迁移现有应用程序之前，请先查看该页面。
 
@@ -699,16 +699,16 @@ histchars= HISTFILE=/dev/null INPUTRC="$HOME/.config/cma/worker.inputrc" \
 
 ### 在生产环境中运行 worker
 
-对于本地实验以外的任何情况，请按照[为每个会话运行一个沙箱](/docs/managed-agents/self-hosted-sandboxes-workers#run-one-sandbox-per-session)中的说明，为每个会话启动一个容器，并在其中运行 `ant beta:worker run`。请为其镜像提供[构建您自己的沙箱镜像](/docs/managed-agents/self-hosted/call-the-api#build-your-own-sandbox-image)中列出的内容，并在该设置中更改三处：
+对于本地实验以外的任何情况，请为每个会话启动一个容器，并在其中运行 `ant beta:worker run`。[使用启动脚本启动沙箱](/docs/managed-agents/self-hosted-sandboxes-per-session#launch-sandboxes-with-a-spawn-script)展示了具体做法。请为该容器的镜像提供[构建您自己的沙箱镜像](/docs/managed-agents/self-hosted/call-the-api#build-your-own-sandbox-image)中列出的内容，并在该设置中更改三处：
 
 * **环境密钥：** 不要将 `ANTHROPIC_ENVIRONMENT_KEY` 传入会话的容器。服务器会对该环境中的每个会话接受该密钥，而容器只需要访问一个会话。
-* **工作项的机密：** 请传递此机密来代替该密钥，因为服务器仅针对这一个会话接受它。[转发工作项的机密](/docs/managed-agents/self-hosted-sandboxes-workers#forward-the-work-items-secret)展示了您的代码接收它的位置。在该节设置 `ANTHROPIC_WORK_SECRET` 的地方，请将该机密放在一个只有容器用户可以读取的文件中。例如，将该机密通过管道传入容器的标准输入，并让容器在启动 worker 之前写入该文件。然后将 `ANTHROPIC_WORK_SECRET_FILE` 设置为该文件的路径。
+* **工作项的机密：** 请传递此机密来代替该密钥，因为服务器仅针对这一个会话接受它。[转发工作项的机密](/docs/managed-agents/self-hosted-sandboxes-per-session#forward-the-work-items-secret)展示了您的代码接收它的位置。在该节设置 `ANTHROPIC_WORK_SECRET` 的地方，请将该机密放在一个只有容器用户可以读取的文件中。例如，将该机密通过管道传入容器的标准输入，并让容器在启动 worker 之前写入该文件。然后将 `ANTHROPIC_WORK_SECRET_FILE` 设置为该文件的路径。
 * **服务器地址：** 将 `ANTHROPIC_BASE_URL` 设置为容器可以访问的地址。`http://127.0.0.1:8400` 不是这样的地址。
 
 对于 SDK worker，还有两点适用：
 
 * **版本：** 请按照 [SDK、CLI 和库](/docs/cli-sdks-libraries/overview)中的说明，基于最新版本的 SDK 构建 worker。该版本的 worker 会在运行需要批准的工具调用之前等待批准，并且绝不会运行被策略拒绝的调用。基于更早版本构建的 worker 会在每个工具调用到达后立即运行它。
-* **示例：** [在沙箱内运行 SDK worker](/docs/managed-agents/self-hosted-sandboxes-workers#run-the-sdk-worker-inside-the-sandbox) 中的示例会读取环境密钥，因此无法直接在此使用。
+* **示例：** [在沙箱内运行 SDK worker](/docs/managed-agents/self-hosted-sandboxes-per-session#run-the-sdk-worker-inside-the-sandbox) 中的示例会读取环境密钥，因此无法直接在此使用。
 
 ### 构建您自己的沙箱镜像
 

@@ -14,31 +14,31 @@ description: 诊断并修复思考功能故障：配置导致的 400 错误、�
 
 大多数思考配置错误都源于请求中的 `thinking.type` 值与模型支持的内容不匹配。在大多数模型上，思考以 `thinking: {type: "adaptive"}` 的形式运行，并且许多模型默认开启思考。一些较早的模型则使用 “extended thinking”（[扩展思考](/docs/build-with-claude/extended-thinking)），这是一种旧版手动模式，配置为 `thinking: {type: "enabled", budget_tokens: N}`。
 
-扩展思考（`thinking.type: "enabled"` 搭配 `budget_tokens`）在 Claude 4.6 模型上已被弃用（使用它的请求仍会成功）。Claude 4.7 及更高版本的模型不支持它，并会拒绝使用它的请求，返回 400 错误。在支持思考的 Claude 4.5 及更早版本的模型上，扩展思考是唯一可用的思考模式。Claude Mythos Preview 同时支持两种模式。在两种模式均可用的情况下，请改用[自适应思考](/docs/build-with-claude/thinking)。
+“Extended thinking”（扩展思考）（`thinking.type: "enabled"` 搭配 `budget_tokens`）在 Claude 4.6 模型上已被弃用（使用它的请求仍会成功）。Claude 4.7 及更高版本的模型不支持它，并会拒绝使用它的请求，返回 400 错误。在支持思考的 Claude 4.5 及更早版本的模型上，扩展思考是唯一可用的思考模式。Claude Mythos Preview 同时支持两种模式。在两种模式均可用的情况下，请改用[自适应思考](/docs/build-with-claude/thinking)。
 
 下表列出了每个模型支持的内容、默认值，以及它会以 400 错误拒绝的 `thinking.type` 值；未列为被拒绝的值均可接受。只有 Claude Sonnet 5.5 接受 `"between_tools"`，并且它用该值代替 `"disabled"`。
 
-| 模型                    | 思考类型                            | 默认值  | 以 400 拒绝                             |
-| --------------------- | ------------------------------- | ---- | ------------------------------------ |
-| Claude Fable 5.2      | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Mythos 5.2     | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Fable 5.1      | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Mythos 5.1     | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Fable 5        | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Mythos 5       | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Mythos Preview | 自适应、扩展                          | 始终开启 | `"disabled"`                         |
-| Claude Opus 5.5       | 仅自适应                            | 始终开启 | `"enabled"`、`"disabled"`             |
-| Claude Opus 5         | 仅自适应                            | 开启   | `"enabled"`、`"disabled"`<sup>2</sup> |
-| Claude Opus 4.8       | 仅自适应                            | 关闭   | `"enabled"`                          |
-| Claude Opus 4.7       | 仅自适应                            | 关闭   | `"enabled"`                          |
-| Claude Sonnet 5.5     | 自适应、`between_tools`<sup>3</sup> | 开启   | `"enabled"`、`"disabled"`             |
-| Claude Sonnet 5       | 仅自适应                            | 开启   | `"enabled"`                          |
-| Claude Haiku 5.5      | 仅自适应                            | 开启   | `"enabled"`、`"disabled"`<sup>2</sup> |
-| Claude Opus 4.6       | 自适应、扩展（已弃用）<sup>1</sup>         | 关闭   | 无                                    |
-| Claude Sonnet 4.6     | 自适应、扩展（已弃用）<sup>1</sup>         | 关闭   | 无                                    |
-| Claude Opus 4.5       | 仅扩展                             | 关闭   | `"adaptive"`                         |
-| Claude Haiku 4.5      | 仅扩展                             | 关闭   | `"adaptive"`                         |
-| Claude Sonnet 4.5     | 仅扩展                             | 关闭   | `"adaptive"`                         |
+| 模型 | 思考类型 | 默认值 | 以 400 拒绝 |
+| ----- | ----- | ----- | ----- |
+| Claude Fable 5.2 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Mythos 5.2 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Fable 5.1 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Mythos 5.1 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Fable 5 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Mythos 5 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Mythos Preview | 自适应、扩展 | 始终开启 | `"disabled"` |
+| Claude Opus 5.5 | 仅自适应 | 始终开启 | `"enabled"`、`"disabled"` |
+| Claude Opus 5 | 仅自适应 | 开启 | `"enabled"`、`"disabled"`<sup>2</sup> |
+| Claude Opus 4.8 | 仅自适应 | 关闭 | `"enabled"` |
+| Claude Opus 4.7 | 仅自适应 | 关闭 | `"enabled"` |
+| Claude Sonnet 5.5 | 自适应、`between_tools`<sup>3</sup> | 开启 | `"enabled"`、`"disabled"` |
+| Claude Sonnet 5 | 仅自适应 | 开启 | `"enabled"` |
+| Claude Haiku 5.5 | 仅自适应 | 开启 | `"enabled"`、`"disabled"`<sup>2</sup> |
+| Claude Opus 4.6 | 自适应、扩展（已弃用）<sup>1</sup> | 关闭 | 无 |
+| Claude Sonnet 4.6 | 自适应、扩展（已弃用）<sup>1</sup> | 关闭 | 无 |
+| Claude Opus 4.5 | 仅扩展 | 关闭 | `"adaptive"` |
+| Claude Haiku 4.5 | 仅扩展 | 关闭 | `"adaptive"` |
+| Claude Sonnet 4.5 | 仅扩展 | 关闭 | `"adaptive"` |
 
 *<sup>1</sup> `enabled` 和 `budget_tokens` 在这些模型上仍然有效，但已弃用；请改用自适应思考。*\
 *<sup>2</sup> Claude Opus 5 和 Claude Haiku 5.5 在 [effort](/docs/build-with-claude/effort) 为 `high` 或更低时接受 `"disabled"`；将其与 effort `xhigh` 或 `max` 组合使用会返回 400 错误。在 Claude Opus 5 上，此限制针对每个请求强制执行。在 Claude Haiku 5.5 上，与当前生效级别不同的按消息设置的 effort 也会返回 400 错误。*\
@@ -46,7 +46,7 @@ description: 诊断并修复思考功能故障：配置导致的 400 错误、�
 
 标记为`始终开启`的模型无法关闭思考。标记为`开启`的模型默认进行思考。Claude Opus 5、Claude Sonnet 5 和 Claude Haiku 5.5 接受 `thinking: {type: "disabled"}`。在 Claude Sonnet 5.5 上，发送 `thinking: {type: "between_tools"}` 以关闭前置思考。
 
-较早的 Claude 4 模型（Claude Opus 4.1、Claude Sonnet 4 和 Claude Opus 4）仅支持扩展思考。有关其可用性，请参阅[模型弃用](/docs/about-claude/model-deprecations)。除非获得 Anthropic 的明确授权，否则 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5 和 Claude Mythos 5 在[零数据保留](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)下不可用。
+较早的 Claude 4 模型（Claude Opus 4.1、Claude Sonnet 4 和 Claude Opus 4）仅支持扩展思考。有关其可用性，请参阅[模型弃用](/docs/about-claude/model-deprecations)。除非获得 Anthropic 的明确授权，否则 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5 和 Claude Mythos 5 在[旧版零数据保留（Legacy ZDR）](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)下不可用。
 
 ## 400 错误提示不支持 `"thinking.type.enabled"`
 

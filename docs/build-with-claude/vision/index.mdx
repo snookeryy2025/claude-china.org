@@ -1,7 +1,7 @@
 ---
 title: 视觉
 url: /docs/build-with-claude/vision
-description: Claude 的视觉能力使其能够处理和分析图像，为多模态交互开辟了令人兴奋的可能性。
+description: 通过 API 向 Claude 发送图像，并了解适用的限制和费用。
 featureMetadata:
   status: stable
   supportedModels:
@@ -70,6 +70,10 @@ featureMetadata:
 
 <CodeGroup>
   ```bash cURL
+  curl -sSo vision-example.jpg https://platform.claude.com/docs/images/vision-example.jpg
+
+  BASE64_IMAGE_DATA=$(base64 vision-example.jpg | tr -d '\n')
+
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -152,6 +156,9 @@ featureMetadata:
   ```typescript TypeScript
   const anthropic = new Anthropic();
 
+  const imageData =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
+
   const message = await anthropic.messages.create({
     model: "claude-opus-5-5",
     max_tokens: 1024,
@@ -163,7 +170,7 @@ featureMetadata:
             type: "image",
             source: {
               type: "base64",
-              media_type: "image/jpeg",
+              media_type: "image/png",
               data: imageData // base64-encoded image data as string
             }
           },
@@ -180,10 +187,6 @@ featureMetadata:
   ```
 
   ```csharp C#
-  using System.Collections.Generic;
-  using Anthropic;
-  using Anthropic.Models.Messages;
-
   AnthropicClient client = new();
 
   string imageData = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
@@ -284,7 +287,7 @@ featureMetadata:
                       'type' => 'image',
                       'source' => [
                           'type' => 'base64',
-                          'media_type' => 'image/png',
+                          'mediaType' => 'image/png',
                           'data' => $imageData,
                       ],
                   ],
@@ -430,10 +433,6 @@ featureMetadata:
   ```
 
   ```csharp C#
-  using System.Collections.Generic;
-  using Anthropic;
-  using Anthropic.Models.Messages;
-
   AnthropicClient client = new();
 
   var message = await client.Messages.Create(new MessageCreateParams
@@ -509,7 +508,7 @@ featureMetadata:
               .addUserMessageOfContentBlockParams(contentBlockParams)
               .build()
       );
-  System.out.println(message);
+  IO.println(message);
   ```
 
   ```php PHP
@@ -572,6 +571,8 @@ featureMetadata:
 <Tip>
   在多轮对话和智能体工作流中，每个请求都会重新发送完整的对话历史。 如果图像采用 base64 编码，则每一轮的负载中都会包含完整的图像字节， 随着对话的增长，这可能会显著增加请求大小和延迟。将图像上传到 Files API 并通过 `file_id` 引用它们，无论对话历史中累积了多少图像， 都能使请求负载保持较小。
 </Tip>
+
+要使用示例中所用的图像来学习这些示例，请先将[示例图像](https://platform.claude.com/docs/images/vision-example.jpg)下载到您的工作目录。每个示例都会上传该文件 `vision-example.jpg`，然后通过上传返回的 `file_id` 引用它：
 
 <CodeGroup>
   ```bash cURL
@@ -702,8 +703,6 @@ featureMetadata:
   ```
 
   ```csharp C#
-  using System.Collections.Generic;
-  using Anthropic;
   using Anthropic.Core;
   using Anthropic.Models.Files;
   using Anthropic.Models.Messages;
@@ -787,55 +786,65 @@ featureMetadata:
   import com.anthropic.core.MultipartField;
   import com.anthropic.models.files.FileMetadata;
   import com.anthropic.models.files.FileUploadParams;
-  // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  import com.anthropic.models.messages.*;
+  import java.io.IOException;
+  import java.io.InputStream;
+  import java.nio.file.Files;
+  import java.nio.file.Path;
+  import java.util.List;
 
-          // 上传图像文件
-          FileMetadata file = client.files().upload(
-              FileUploadParams.builder()
-                  .file(
-                      MultipartField.<InputStream>builder()
-                          .value(Files.newInputStream(Path.of("vision-example.jpg")))
-                          .filename("vision-example.jpg")
-                          .contentType("image/jpeg")
+  void main() throws IOException {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      // 上传图片文件
+      FileMetadata file = client.files().upload(
+          FileUploadParams.builder()
+              .file(
+                  MultipartField.<InputStream>builder()
+                      .value(Files.newInputStream(Path.of("vision-example.jpg")))
+                      .filename("vision-example.jpg")
+                      .contentType("image/jpeg")
+                      .build()
+              )
+              .build()
+      );
+
+      // 在消息中使用已上传的文件
+      ImageBlockParam imageParam = ImageBlockParam.builder()
+          .fileSource(file.id())
+          .build();
+
+      MessageCreateParams params = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(1024)
+          .addUserMessageOfContentBlockParams(
+              List.of(
+                  ContentBlockParam.ofImage(imageParam),
+                  ContentBlockParam.ofText(
+                      TextBlockParam.builder()
+                          .text("Describe this image.")
                           .build()
                   )
-                  .build()
-          );
-
-          // 在消息中使用已上传的文件
-          ImageBlockParam imageParam = ImageBlockParam.builder()
-              .fileSource(file.id())
-              .build();
-
-          MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(1024)
-              .addUserMessageOfContentBlockParams(
-                  List.of(
-                      ContentBlockParam.ofImage(imageParam),
-                      ContentBlockParam.ofText(
-                          TextBlockParam.builder()
-                              .text("Describe this image.")
-                              .build()
-                      )
-                  )
               )
-              .build();
+          )
+          .build();
 
-          Message message = client.messages().create(params);
-          System.out.println(message.content());
+      Message message = client.messages().create(params);
+      IO.println(message.content());
+  }
   ```
 
   ```php PHP
   use Anthropic\Core\FileParam;
-  use Anthropic\Messages\Model;
 
   $client = new Client();
 
   // 上传图像文件
+  $image = fopen('vision-example.jpg', 'rb')
+      ?: throw new \RuntimeException('Could not open vision-example.jpg.');
+
   $fileUpload = $client->files->upload(
-      file: FileParam::fromResource(fopen('vision-example.jpg', 'rb'), contentType: 'image/jpeg'),
+      file: FileParam::fromResource($image, contentType: 'image/jpeg'),
   );
 
   // 在消息中使用已上传的文件
@@ -1197,7 +1206,7 @@ featureMetadata:
                       'type' => 'image',
                       'source' => [
                           'type' => 'base64',
-                          'media_type' => 'image/png',
+                          'mediaType' => 'image/png',
                           'data' => $image1Data,
                       ],
                   ],
@@ -1206,7 +1215,7 @@ featureMetadata:
                       'type' => 'image',
                       'source' => [
                           'type' => 'base64',
-                          'media_type' => 'image/png',
+                          'mediaType' => 'image/png',
                           'data' => $image2Data,
                       ],
                   ],
@@ -1301,23 +1310,23 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
 
 每个模型都有一个最大原生图像分辨率，以长边限制和视觉令牌限制来表示。超过任一限制的图像会在处理前被缩小；有关确切规则，请参阅 [Claude 如何调整图像大小和填充图像](/docs/build-with-claude/vision-coordinates#how-claude-resizes-and-pads-images)。例外情况是您返回给[计算机使用](/docs/agents-and-tools/tool-use/computer-use-tool#handle-coordinate-scaling-for-higher-resolutions)和[浏览器使用](/docs/agents-and-tools/tool-use/browser-use-tool#targets-and-coordinates)工具集的屏幕截图和缩放图像：对于超出模型限制的 `tool_result` 图像，API 会以验证错误拒绝，而不是将其缩小，因此请在返回这些图像之前在您的应用程序中调整其大小。若要让任何其他超大图像以错误形式被拒绝而不是被缩小，请设置图像块的 [`transformations` 字段](/docs/build-with-claude/vision-coordinates#oversized-image-error)。
 
-| 分辨率层级 | 模型                  | 最大长边     | 最大视觉令牌数 |
-| ----- | ------------------- | -------- | ------- |
-| 高分辨率  | Claude 4.7 及更高版本的模型 | 2,576 px | 4,784   |
-| 标准    | 所有其他模型              | 1,568 px | 1,568   |
+| 分辨率层级 | 模型 | 最大长边 | 最大视觉令牌数 |
+| ----- | ----- | ----- | ----- |
+| 高分辨率 | Claude 4.7 及更高版本的模型 | 2,576 px | 4,784 |
+| 标准 | 所有其他模型 | 1,568 px | 1,568 |
 
 在所列模型上，高分辨率支持是自动启用的，无需 beta 标头或客户端选择加入。
 
 下表显示了每个层级上几种图像尺寸的缩小后分辨率和视觉令牌费用：
 
-| 图像尺寸                    | 标准层级：缩小至    | 标准层级：令牌数 | 高分辨率层级：缩小至   | 高分辨率层级：令牌数 |
-| ----------------------- | ----------- | -------- | ------------ | ---------- |
-| 200x200 px（0.04 百万像素）   | 不调整大小       | 64       | 不调整大小        | 64         |
-| 1000x1000 px（1 百万像素）    | 不调整大小       | 1,296    | 不调整大小        | 1,296      |
-| 1092x1092 px（1.19 百万像素） | 不调整大小       | 1,521    | 不调整大小        | 1,521      |
-| 1920x1080 px（2.07 百万像素） | 1456x819 px | 1,560    | 不调整大小        | 2,691      |
-| 2000x1500 px（3 百万像素）    | 1269x952 px | 1,564    | 不调整大小        | 3,888      |
-| 3840x2160 px（8.29 百万像素） | 1456x819 px | 1,560    | 2576x1449 px | 4,784      |
+| 图像尺寸 | 标准层级：缩小至 | 标准层级：令牌数 | 高分辨率层级：缩小至 | 高分辨率层级：令牌数 |
+| ----- | ----- | ----- | ----- | ----- |
+| 200x200 px（0.04 百万像素） | 不调整大小 | 64 | 不调整大小 | 64 |
+| 1000x1000 px（1 百万像素） | 不调整大小 | 1,296 | 不调整大小 | 1,296 |
+| 1092x1092 px（1.19 百万像素） | 不调整大小 | 1,521 | 不调整大小 | 1,521 |
+| 1920x1080 px（2.07 百万像素） | 1456x819 px | 1,560 | 不调整大小 | 2,691 |
+| 2000x1500 px（3 百万像素） | 1269x952 px | 1,564 | 不调整大小 | 3,888 |
+| 3840x2160 px（8.29 百万像素） | 1456x819 px | 1,560 | 2576x1449 px | 4,784 |
 
 当图像被缩小时，Claude 会在保持其宽高比的同时，将其缩放到符合该层级限制的最大尺寸。这限制了令牌费用的上限。有关精确规则和参考实现，请参阅 [Claude 如何调整图像大小和填充图像](/docs/build-with-claude/vision-coordinates#how-claude-resizes-and-pads-images)。
 
@@ -1370,7 +1379,7 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
   </Accordion>
 
   <Accordion title="我可以上传的图像文件大小有限制吗？">
-    有。有关 Claude API、Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 claude.ai 上的单图和整体请求大小限制，请参阅[请求限制](/docs/build-with-claude/vision#request-limits)。
+    有。有关单张图像和整个请求的大小限制，请参阅[请求限制](/docs/build-with-claude/vision#request-limits)。
   </Accordion>
 
   <Accordion title="一个请求中可以包含多少张图像？">
@@ -1428,10 +1437,10 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
 
 * 可用性：始终开启
 
-| 状态             | 云平台                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 可用             | Claude API, [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](/docs/build-with-claude/claude-in-microsoft-foundry) |
-| 可用<sup>1</sup> | [Amazon Bedrock](/docs/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](/docs/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](/docs/build-with-claude/claude-models-on-google-cloud/google-managed)      |
+| 状态 | 云平台 |
+| ----- | ----- |
+| 可用 | Claude API, [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](/docs/build-with-claude/claude-in-microsoft-foundry) |
+| 可用<sup>1</sup> | [Amazon Bedrock](/docs/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](/docs/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](/docs/build-with-claude/claude-models-on-google-cloud/google-managed) |
 
 1. 仅支持 base64 图像源；每张图像上限 5 MB（base64 编码后），且请求总大小上限更低。
 
@@ -1439,6 +1448,6 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
 
 * 可用性：始终开启
 
-| 状态 | 云平台     |
-| -- | ------- |
+| 状态 | 云平台 |
+| ----- | ----- |
 | 可用 | 所有支持的平台 |

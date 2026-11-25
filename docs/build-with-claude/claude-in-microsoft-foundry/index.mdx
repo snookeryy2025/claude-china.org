@@ -12,17 +12,17 @@ Claude 在 Foundry 资源中以 Global Standard 和 US Data Zone Standard 部署
 
 Microsoft Foundry 中的 Claude 模型提供两种托管选项。您在配置部署时选择托管选项。
 
-|        | 托管在 Azure 上                                                                                                                                     | 托管在 Anthropic 上                                                                                                                                                                                                                                                                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 推理运行位置 | 在 Azure 基础设施上运行的由 Anthropic 运营的服务                                                                                                               | 在 Anthropic 基础设施上运行的由 Anthropic 运营的服务                                                                                                                                                                                                                                                                                  |
-| 模型可用性  | [部分 Opus、Sonnet 和 Haiku 模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments) | [Microsoft Foundry 上提供的所有 Claude 模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments)                                                                                                                                                               |
-| 部署类型   | Global Standard、US Data Zone Standard                                                                                                           | Global Standard                                                                                                                                                                                                                                                                                                        |
-| 推荐用于   | 大多数工作负载                                                                                                                                         | 需要[仅托管在 Anthropic 上的模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments)或[仅在托管于 Anthropic 时可用的功能](/docs/build-with-claude/claude-in-microsoft-foundry#additional-features-not-supported-when-hosted-on-azure)的工作负载 |
+|  | 托管在 Azure 上 | 托管在 Anthropic 上 |
+| ----- | ----- | ----- |
+| 推理运行位置 | 在 Azure 基础设施上运行的由 Anthropic 运营的服务 | 在 Anthropic 基础设施上运行的由 Anthropic 运营的服务 |
+| 模型可用性 | [部分 Opus、Sonnet 和 Haiku 模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments) | [Microsoft Foundry 上提供的所有 Claude 模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments) |
+| 部署类型 | Global Standard、US Data Zone Standard | Global Standard |
+| 推荐用于 | 大多数工作负载 | 需要[仅托管在 Anthropic 上的模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments)或[仅在托管于 Anthropic 时可用的功能](/docs/build-with-claude/claude-in-microsoft-foundry#additional-features-not-supported-when-hosted-on-azure)的工作负载 |
 
-对于托管在 Azure 上的部署，提示和补全内容保留在 Azure 内。只有使用元数据以及被 Anthropic 安全系统标记的内容会传出至 Anthropic。
+对于托管在 Azure 上的部署，Anthropic 在 Azure 基础设施上处理提示和补全内容，并将保留的内容存储在那里。保留的内容包括被 Anthropic 安全系统标记、供 Anthropic 审查的内容。不包含提示或补全内容的运营数据存储在 Anthropic 位于 Azure 之外的系统上。示例包括安全分类器分数、标识符以及使用和计费数据。
 
 <Note>
-  Anthropic 担任 Microsoft 的独立处理方。通过 Microsoft Foundry 使用 Claude 的客户须遵守 Anthropic 的[数据使用条款](https://www.anthropic.com/legal)。Anthropic 将继续提供其安全和数据承诺。
+  Anthropic 担任 Microsoft 的独立处理方。通过 Microsoft Foundry 使用 Claude 的客户须遵守 Anthropic 的[数据使用条款](https://www.anthropic.com/legal)。Anthropic 提供其安全和数据承诺。
 </Note>
 
 ## 前提条件
@@ -76,8 +76,8 @@ Anthropic 的[客户端 SDK](/docs/cli-sdks-libraries/overview) 通过特定于�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.8.0")
-        implementation("com.anthropic:anthropic-java-foundry:3.8.0")
+        implementation("com.anthropic:anthropic-java:3.14.0")
+        implementation("com.anthropic:anthropic-java-foundry:3.14.0")
         ```
       </Tab>
 
@@ -86,12 +86,12 @@ Anthropic 的[客户端 SDK](/docs/cli-sdks-libraries/overview) 通过特定于�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.8.0</version>
+            <version>3.14.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-foundry</artifactId>
-            <version>3.8.0</version>
+            <version>3.14.0</version>
         </dependency>
         ```
       </Tab>
@@ -108,9 +108,10 @@ Anthropic 的[客户端 SDK](/docs/cli-sdks-libraries/overview) 通过特定于�
 
   <Tab title="Ruby">
     ```bash
-    # Gemfile
-    gem "anthropic"
+    bundle add anthropic
     ```
+
+    如需使用 Entra ID 身份验证，您需要向客户端传入一个令牌提供程序。[Microsoft Entra 身份验证](/docs/build-with-claude/claude-in-microsoft-foundry#microsoft-entra-authentication)中的提供程序从 [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) 获取令牌，因此请安装 Azure CLI 以使用该提供程序。
   </Tab>
 </Tabs>
 
@@ -143,14 +144,14 @@ Foundry 使用两级层次结构：**资源**包含您的安全和计费配置�
 5. 配置部署：
 
    * **Deployment name：** 默认为模型 ID，但您可以自定义（例如 `my-claude-deployment`）。部署名称在创建后无法更改。
-   * **模型 version：** 此设置决定[托管选项](/docs/build-with-claude/claude-in-microsoft-foundry#hosting-options)。展开 **模型 version settings**，打开 **模型 version** 下拉菜单，然后选择标有您所需托管选项的版本。
+   * **Model version：** 此设置决定[托管选项](/docs/build-with-claude/claude-in-microsoft-foundry#hosting-options)。展开 **Model version settings**，打开 **Model version** 下拉菜单，然后选择标有您所需托管选项的版本。
    * **Region scope：** 选择 **Global**；如果部署托管在 Azure 上，也可以选择 **Data Zone**。**Data Zone** 会创建 US Data Zone Standard 部署，将推理保留在美国境内。有关定价，请参阅[推理地理位置](/docs/about-claude/pricing#foundry-inference-geography)。
 
 6. 选择 **Deploy** 并等待预配完成。
 
 7. 部署完成后，选择右上方导航中的 **Build**，然后选择左侧窗格中的 **Models**，并打开您的部署。**Details** 选项卡会显示 **Target URI**（您的端点 URL）和 **Key**（您的 API 密钥）。
 
-如果 **New Foundry** 开关处于关闭状态，则您使用的是经典门户布局。在该布局中，打开左侧窗格中的 **模型 catalog** 以查找和部署模型，并打开 **Models + endpoints**（位于 **My assets** 下）以查看您的部署及其端点详细信息。
+如果 **New Foundry** 开关处于关闭状态，则您使用的是经典门户布局。在该布局中，打开左侧窗格中的 **Model catalog** 以查找和部署模型，并打开 **Models + endpoints**（位于 **My assets** 下）以查看您的部署及其端点详细信息。
 
 <Note>
   您选择的部署名称将成为您在 API 请求的 `model` 参数中传递的值。您可以使用不同名称创建同一模型的多个部署，以管理不同的配置或 rate limit（速率限制）。
@@ -358,7 +359,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
     messages: [{role: "user", content: "Hello!"}]
   )
 
-  puts message.content.find { it.type == :text }.text
+  message.content.grep(Anthropic::Models::TextBlock).each { |block| puts block.text }
   ```
 </CodeGroup>
 
@@ -585,8 +586,8 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
   ```ruby Ruby
   require "anthropic"
 
-  # 从 Azure CLI 获取 Microsoft Entra ID 令牌。客户端会在每次请求和重试时
-  # 调用此 lambda，因此在生产环境中，请缓存该令牌，
+  # 从 Azure CLI 获取 Microsoft Entra ID 令牌。客户端在每次请求和重试时
+  # 都会调用此 lambda，因此在生产环境中，请缓存该令牌，
   # 直到其即将过期。
   token_provider = lambda do
     `az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv`
@@ -603,7 +604,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
     messages: [{role: "user", content: "Hello!"}]
   )
 
-  puts message.content.find { it.type == :text }.text
+  message.content.grep(Anthropic::Models::TextBlock).each { |block| puts block.text }
   ```
 </CodeGroup>
 
@@ -617,7 +618,11 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](/
 
 ### 上下文窗口
 
-除 Claude Opus 4.5、Claude Sonnet 4.5（已弃用）和 Claude Haiku 4.5 之外，所有[可用模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments)在 Microsoft Foundry 上都具有 [1M 令牌的上下文窗口](/docs/build-with-claude/context-windows)。这三个模型具有 200k 令牌的上下文窗口。
+在 Microsoft Foundry 上，除以下列表中的模型外，所有[可用模型](/docs/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments)都具有 [1M 令牌的上下文窗口](/docs/build-with-claude/context-windows)。这些模型具有 200k 令牌的上下文窗口：
+
+* Claude Opus 4.5（已弃用）
+* Claude Sonnet 4.5（已弃用）
+* Claude Haiku 4.5
 
 ### Microsoft Foundry 中的 Claude 不支持的 Claude 功能
 
@@ -654,26 +659,26 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](/
 
 以下 Claude 模型可通过 Foundry 使用：
 
-| 模型                                                                                                    | Default deployment name | Hosted on Azure | Hosted on Anthropic |
-| :------------------------------------------------------------------------------------------------------- | :---------------------- | :-------------: | :-----------------: |
-| Claude Fable 5.2                                                                                         | `claude-fable-5-2`      |                 |          ✓          |
-| Claude Mythos 5.2 ([受限开放](https://support.claude.com/en/articles/14604842))              | `claude-mythos-5-2`     |                 |          ✓          |
-| Claude Fable 5.1                                                                                         | `claude-fable-5-1`      |                 |          ✓          |
-| Claude Mythos 5.1 ([受限开放](https://support.claude.com/en/articles/14604842))              | `claude-mythos-5-1`     |                 |          ✓          |
-| Claude Fable 5                                                                                           | `claude-fable-5`        |                 |          ✓          |
-| Claude Mythos 5 ([受限开放](https://support.claude.com/en/articles/14604842))                | `claude-mythos-5`       |                 |          ✓          |
-| Claude Opus 5.5                                                                                          | `claude-opus-5-5`       |        ✓        |          ✓          |
-| Claude Opus 5                                                                                            | `claude-opus-5`         |        ✓        |          ✓          |
-| Claude Opus 4.8                                                                                          | `claude-opus-4-8`       |        ✓        |          ✓          |
-| Claude Opus 4.7                                                                                          | `claude-opus-4-7`       |                 |          ✓          |
-| Claude Opus 4.6                                                                                          | `claude-opus-4-6`       |                 |          ✓          |
-| Claude Opus 4.5                                                                                          | `claude-opus-4-5`       |                 |          ✓          |
-| Claude Sonnet 5.5                                                                                        | `claude-sonnet-5-5`     |        ✓        |          ✓          |
-| Claude Sonnet 5                                                                                          | `claude-sonnet-5`       |        ✓        |          ✓          |
-| Claude Sonnet 4.6                                                                                        | `claude-sonnet-4-6`     |                 |          ✓          |
-| Claude Sonnet 4.5 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-sonnet-4-5`     |                 |          ✓          |
-| Claude Haiku 5.5                                                                                         | `claude-haiku-5-5`      |        ✓        |          ✓          |
-| Claude Haiku 4.5                                                                                         | `claude-haiku-4-5`      |        ✓        |          ✓          |
+| Model | Default deployment name | Hosted on Azure | Hosted on Anthropic |
+| :---- | :---- | :---: | :---: |
+| Claude Fable 5.2 | `claude-fable-5-2` |  | ✓ |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-2` |  | ✓ |
+| Claude Fable 5.1 | `claude-fable-5-1` |  | ✓ |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-1` |  | ✓ |
+| Claude Fable 5 | `claude-fable-5` |  | ✓ |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5` |  | ✓ |
+| Claude Opus 5.5 | `claude-opus-5-5` | ✓ | ✓ |
+| Claude Opus 5 | `claude-opus-5` | ✓ | ✓ |
+| Claude Opus 4.8 | `claude-opus-4-8` | ✓ | ✓ |
+| Claude Opus 4.7 | `claude-opus-4-7` |  | ✓ |
+| Claude Opus 4.6 | `claude-opus-4-6` |  | ✓ |
+| Claude Opus 4.5 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-opus-4-5` |  | ✓ |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | ✓ | ✓ |
+| Claude Sonnet 5 | `claude-sonnet-5` | ✓ | ✓ |
+| Claude Sonnet 4.6 | `claude-sonnet-4-6` |  | ✓ |
+| Claude Sonnet 4.5 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-sonnet-4-5` |  | ✓ |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | ✓ | ✓ |
+| Claude Haiku 4.5 | `claude-haiku-4-5` | ✓ | ✓ |
 
 默认情况下，部署名称与上表中显示的模型 ID 匹配。但是，您可以在 Foundry 门户中使用不同的名称创建自定义部署，以管理不同的配置、版本或速率限制。在您的 API 请求中使用部署名称（不一定是模型 ID）。
 

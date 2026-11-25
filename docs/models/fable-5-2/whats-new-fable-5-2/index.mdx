@@ -15,10 +15,10 @@ Claude Fable 5.2 专为高要求的推理和长周期智能体工作而打造。
 
 ## 模型
 
-| 模型                | Claude API ID     | 描述                      | 可用性                                                                                                                       |
-| ----------------- | ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Claude Fable 5.2  | claude-fable-5-2  | 适用于高要求的推理和长周期智能体工作      | Claude API 上的所有客户（其他平台请参阅[可用性](/docs/models/fable-5-2/whats-new-fable-5-2#availability)） |
-| Claude Mythos 5.2 | claude-mythos-5-2 | 与 Claude Fable 5.2 能力相同 | 通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织                  |
+| 模型 | Claude API ID | 描述 | 可用性 |
+| ----- | ----- | ----- | ----- |
+| Claude Fable 5.2 | claude-fable-5-2 | 适用于高要求的推理和长周期智能体工作 | Claude API 上的所有客户（其他平台请参阅[可用性](/docs/models/fable-5-2/whats-new-fable-5-2#availability)） |
+| Claude Mythos 5.2 | claude-mythos-5-2 | 与 Claude Fable 5.2 能力相同 | 通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织 |
 
 Claude Fable 5.2 和 Claude Mythos 5.2 共享以下规格：
 
@@ -93,7 +93,7 @@ Claude Fable 5.2 支持以下 API 功能（不限于此）：
 
 [快速模式](/docs/build-with-claude/fast-mode)可用于 Claude API、[Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](/docs/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry 中的 Claude](/docs/build-with-claude/claude-in-microsoft-foundry) 上 Messages API 请求中的 Claude Fable 5.2。在 Microsoft Foundry 中的 Claude 上，它可用于托管于 Anthropic 的部署，并具有自己的模型 ID `claude-fable-5-2-fast`。
 
-快速模式还可用于 Claude API 上 Messages API 请求中的 Claude Mythos 5.2。[快速模式的可用性](/docs/build-with-claude/fast-mode#feature-availability)列出了 Claude Mythos 5.2 支持快速模式的所有平台。
+快速模式还可用于 Messages API 请求中的 Claude Mythos 5.2。[快速模式的可用性](/docs/build-with-claude/fast-mode#feature-availability)列出了 Claude Mythos 5.2 支持快速模式的所有平台。
 
 ### 思考块仅限于生成它们的账户
 
@@ -122,8 +122,8 @@ Claude Fable 5.2 运行安全分类器，[拒绝和回退](/docs/build-with-clau
 
 Claude Fable 5.2 和 Claude Mythos 5.2 的价格相同（以美元计）：
 
-| 基础输入      | 5 分钟缓存写入   | 1 小时缓存写入   | 缓存读取         | 输出         |
-| --------- | ---------- | ---------- | ------------ | ---------- |
+| 基础输入 | 5 分钟缓存写入 | 1 小时缓存写入 | 缓存读取 | 输出 |
+| ----- | ----- | ----- | ----- | ----- |
 | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok | $40 / MTok |
 
 输入和输出的成本低于 Claude Fable 5.1 和 Claude Mythos 5.1。Claude Fable 5.1 和 Claude Mythos 5.1 的价格为每百万输入令牌 10 美元、每百万输出令牌 50 美元。缓存读取（命中和刷新）的成本为基础输入价格的 0.025 倍，与这些模型的倍数相同。[批处理](/docs/build-with-claude/batch-processing)为每百万输入令牌 4 美元、每百万输出令牌 20 美元。Claude Fable 5.2 和 Claude Mythos 5.2 的[快速模式](/docs/build-with-claude/fast-mode)为每百万输入令牌 16 美元、每百万输出令牌 80 美元。请参阅[快速模式定价](/docs/about-claude/pricing#fast-mode-pricing)。有关数据驻留和工具定价，请参阅[定价](/docs/about-claude/pricing)。
@@ -147,7 +147,7 @@ Claude Mythos 5.2 仅向通过 Anthropic 验证计划（例如 [Cyber Verificati
 
 如需申请访问权限，请申请适用于您用例的计划，或联系您的客户团队。
 
-Claude Fable 5.2 和 Claude Mythos 5.2 要求 30 天数据保留，除非获得 Anthropic 明确授权，否则不支持零数据保留。两者均为[受覆盖模型](https://support.claude.com/en/articles/15425695)。请参阅[特定模型的数据保留要求](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+Claude Fable 5.2 和 Claude Mythos 5.2 要求 30 天数据保留，除非获得 Anthropic 明确授权，否则不支持旧版零数据保留（Legacy ZDR）。两者均为[受覆盖模型](https://support.claude.com/en/articles/15425695)。请参阅[特定模型的数据保留要求](/docs/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 
 ## 从 Claude Fable 5.1 迁移
 

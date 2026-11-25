@@ -1,7 +1,7 @@
 ---
 title: Claude Models on Google Cloud (Google managed)
 url: /docs/build-with-claude/claude-models-on-google-cloud/google-managed
-description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Google Cloud's Agent Platform 的一部分进行运营。您可以使用 Anthropic 的客户端 SDK 调用 Claude。
+description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 作为 Google Cloud's Agent Platform 的一部分进行运营）。然后，使用 Anthropic SDK 或 cURL 调用 Claude。
 ---
 
 [Claude Models on Google Cloud](/docs/build-with-claude/claude-models-on-google-cloud/overview) 对比了这两种 Google Cloud 产品，并说明了如何判断您使用的是哪一种。
@@ -10,9 +10,9 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
 
 要使用 Claude Models on Google Cloud (Google managed)，您需要：
 
-1. 一个可以使用 Agent 平台 的 Google Cloud 项目。有关设置步骤，请参阅 Google Cloud 的 [Agent 平台 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。
+1. 一个可以使用 Agent Platform 的 Google Cloud 项目。有关设置步骤，请参阅 Google Cloud 的 [Agent Platform 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。
 2. 已安装 [gcloud CLI](https://cloud.google.com/sdk/docs/install)，用于本地开发。
-3. 对于发起调用的身份，需要一个包含 `aiplatform.endpoints.predict` 权限的 IAM 角色，例如 Agent 平台 User（`roles/aiplatform.user`）。有关详细信息，请参阅 Google Cloud 的 [Agent 平台 合作伙伴模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models)页面。
+3. 对于发起调用的身份，需要一个包含 `aiplatform.endpoints.predict` 权限的 IAM 角色，例如 Agent Platform User（`roles/aiplatform.user`）。有关详细信息，请参阅 Google Cloud 的 [Agent Platform 合作伙伴模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models)页面。
 4. 该身份的 Google Cloud 凭据。要让 SDK 向 Google Cloud 进行身份验证，您可能需要运行 `gcloud auth application-default login`。发往 Claude Models on Google Cloud (Google managed) 的 cURL 请求可以通过 `gcloud auth print-access-token` 获取令牌。该命令使用 gcloud CLI 自身的登录，而不是 Application Default Credentials，因此请在使用它之前先运行 `gcloud auth login` 或 `gcloud init`。
 
 ### 安装 SDK
@@ -49,8 +49,8 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.8.0")
-        implementation("com.anthropic:anthropic-java-vertex:3.8.0")
+        implementation("com.anthropic:anthropic-java:3.14.0")
+        implementation("com.anthropic:anthropic-java-vertex:3.14.0")
         ```
       </Tab>
 
@@ -59,12 +59,12 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.8.0</version>
+            <version>3.14.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-vertex</artifactId>
-            <version>3.8.0</version>
+            <version>3.14.0</version>
         </dependency>
         ```
       </Tab>
@@ -79,9 +79,8 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
 
   <Tab title="Ruby">
     ```bash
-    # Gemfile
-    gem "anthropic"
-    gem "googleauth"
+    bundle add anthropic
+    bundle add googleauth
     ```
   </Tab>
 </Tabs>
@@ -90,12 +89,16 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
 
 ## 发起请求
 
-发往 Claude Models on Google Cloud (Google managed) 的请求会发送到以 `:rawPredict` 结尾的 Agent 平台 端点 URL。"Streaming"（流式传输）请求则改用 `:streamRawPredict`。
+发往 Claude Models on Google Cloud (Google managed) 的请求会发送到以 `:rawPredict` 结尾的 Agent Platform 端点 URL。"Streaming"（流式传输）请求则改用 `:streamRawPredict`。
 
 请求与 [Messages API](/docs/api/messages/create) 请求几乎完全相同，主要有两点区别：
 
 * **模型：** 端点 URL 中指定了模型。在 cURL 请求中，请勿在请求体中包含 `model`。
-* **版本：** 在 cURL 请求中，请在请求体中传递 `anthropic_version`，而不是作为请求头传递。将其设置为 `vertex-2023-10-16`，或设置为 [API 版本 `2026-10-21`](/docs/api/migration-2026-10-21)。
+* **版本：** 在 cURL 请求中，请在请求体中传递 `anthropic_version`，而不是作为请求头传递。将其设置为 `vertex-2023-10-16` 或 [API 版本 `2026-10-21`](/docs/api/migration-2026-10-21)。
+
+SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并将 `anthropic_version` 设置为它与 Claude API 配合使用的 API 版本。有关要传递的模型 ID，请参阅 [API 模型 ID](/docs/build-with-claude/claude-models-on-google-cloud/google-managed#api-model-ids)。
+
+在以下示例中，SDK 客户端使用 Application Default Credentials 进行身份验证。要设置 Application Default Credentials，请参阅[进行 API 调用之前](/docs/build-with-claude/claude-models-on-google-cloud/google-managed#before-making-api-calls)。
 
 以下示例使用全局端点。有关其他端点类型，请参阅[全局、多区域和区域端点](/docs/build-with-claude/claude-models-on-google-cloud/google-managed#global-multi-region-and-regional-endpoints)。
 
@@ -189,8 +192,9 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
   	"github.com/anthropics/anthropic-sdk-go/v2"
   	"github.com/anthropics/anthropic-sdk-go/v2/vertex"
   )
-  // ...
-  	// 使用默认的 Google Cloud 凭据
+
+  func main() {
+  	// 使用 Application Default Credentials（应用默认凭据）。参数：context、区域、项目 ID。
   	client := anthropic.NewClient(
   		vertex.WithGoogleAuth(context.Background(), "global", "MY_PROJECT_ID"),
   	)
@@ -206,6 +210,7 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
   		panic(err)
   	}
   	fmt.Printf("%+v\n", message)
+  }
   ```
 
   ```java Java
@@ -245,9 +250,9 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
   ```php PHP
   use Anthropic\Messages\Model;
   use Anthropic\Messages\TextBlock;
-  use Anthropic\Vertex;
+  use Anthropic\Vertex\Client;
 
-  $client = Vertex\Client::fromEnvironment(
+  $client = Client::fromEnvironment(
       region: 'global',
       projectId: 'MY_PROJECT_ID',
   );
@@ -281,39 +286,39 @@ description: Google 将 Claude Models on Google Cloud (Google managed) 作为 Go
     messages: [{ role: "user", content: "Hey Claude!" }]
   )
 
-  puts message.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }.text
+  message.content.grep(Anthropic::Models::TextBlock).each { |block| puts block.text }
   ```
 </CodeGroup>
 
 ### API 模型 ID
 
-| 模型                                                                                                    | Agent 平台 API model ID  |
-| :------------------------------------------------------------------------------------------------------- | :--------------------------- |
-| Claude Fable 5.2                                                                                         | `claude-fable-5-2`           |
-| Claude Mythos 5.2 ([受限开放](https://support.claude.com/en/articles/14604842))              | `claude-mythos-5-2`          |
-| Claude Fable 5.1                                                                                         | `claude-fable-5-1`           |
-| Claude Mythos 5.1 ([受限开放](https://support.claude.com/en/articles/14604842))              | `claude-mythos-5-1`          |
-| Claude Fable 5                                                                                           | `claude-fable-5`             |
-| Claude Mythos 5 ([受限开放](https://support.claude.com/en/articles/14604842))                | `claude-mythos-5`            |
-| Claude Opus 5.5                                                                                          | `claude-opus-5-5`            |
-| Claude Opus 5                                                                                            | `claude-opus-5`              |
-| Claude Opus 4.8                                                                                          | `claude-opus-4-8`            |
-| Claude Opus 4.7                                                                                          | `claude-opus-4-7`            |
-| Claude Opus 4.6                                                                                          | `claude-opus-4-6`            |
-| Claude Opus 4.5                                                                                          | `claude-opus-4-5@20251101`   |
-| Claude Opus 4.1 ([deprecated](/docs/about-claude/model-deprecations))   | `claude-opus-4-1@20250805`   |
-| Claude Opus 4 ([deprecated](/docs/about-claude/model-deprecations))     | `claude-opus-4@20250514`     |
-| Claude Sonnet 5.5                                                                                        | `claude-sonnet-5-5`          |
-| Claude Sonnet 5                                                                                          | `claude-sonnet-5`            |
-| Claude Sonnet 4.6                                                                                        | `claude-sonnet-4-6`          |
+| Model | Agent Platform API model ID |
+| :---- | :---- |
+| Claude Fable 5.2 | `claude-fable-5-2` |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-2` |
+| Claude Fable 5.1 | `claude-fable-5-1` |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-1` |
+| Claude Fable 5 | `claude-fable-5` |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5` |
+| Claude Opus 5.5 | `claude-opus-5-5` |
+| Claude Opus 5 | `claude-opus-5` |
+| Claude Opus 4.8 | `claude-opus-4-8` |
+| Claude Opus 4.7 | `claude-opus-4-7` |
+| Claude Opus 4.6 | `claude-opus-4-6` |
+| Claude Opus 4.5 | `claude-opus-4-5@20251101` |
+| Claude Opus 4.1 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-opus-4-1@20250805` |
+| Claude Opus 4 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-opus-4@20250514` |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` |
+| Claude Sonnet 5 | `claude-sonnet-5` |
+| Claude Sonnet 4.6 | `claude-sonnet-4-6` |
 | Claude Sonnet 4.5 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-sonnet-4-5@20250929` |
-| Claude Sonnet 4 ([deprecated](/docs/about-claude/model-deprecations))   | `claude-sonnet-4@20250514`   |
-| Claude Haiku 5.5                                                                                         | `claude-haiku-5-5`           |
-| Claude Haiku 4.5                                                                                         | `claude-haiku-4-5@20251001`  |
+| Claude Sonnet 4 ([deprecated](/docs/about-claude/model-deprecations)) | `claude-sonnet-4@20250514` |
+| Claude Haiku 5.5 | `claude-haiku-5-5` |
+| Claude Haiku 4.5 | `claude-haiku-4-5@20251001` |
 
-Claude Models on Google Cloud (Google managed) 在不同区域提供不同的 Claude 模型。要查看某个区域提供哪些模型，请在 [模型 Garden](https://cloud.google.com/model-garden) 中搜索"Claude"，或参阅 Google Cloud 的 [Agent 平台 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。
+Claude Models on Google Cloud (Google managed) 在不同区域提供不同的 Claude 模型。要查看某个区域提供哪些模型，请在 [Model Garden](https://cloud.google.com/model-garden) 中搜索"Claude"，或参阅 Google Cloud 的 [Agent Platform 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。
 
-Google 为 Claude Models on Google Cloud (Google managed) 所提供的模型设定生命周期日期。这些日期可能与 Claude API 的时间表不同。有关模型当前的停用日期，请参阅 Google Cloud 的 [Agent 平台 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。有关"已弃用"和"已停用"的含义，请参阅[模型弃用](/docs/about-claude/model-deprecations)。
+Google 为 Claude Models on Google Cloud (Google managed) 所提供的模型设定生命周期日期。这些日期可能与 Claude API 的时间表不同。有关模型当前的停用日期，请参阅 Google Cloud 的 [Agent Platform 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。有关"已弃用"和"已停用"的含义，请参阅[模型弃用](/docs/about-claude/model-deprecations)。
 
 <Note>
   Claude Mythos Preview 是一项研究预览。Claude Models on Google Cloud (Google managed) 向受邀客户提供该模型。有关更多信息，请参阅 [Project Glasswing](https://anthropic.com/glasswing)。
@@ -329,11 +334,11 @@ Google 为 Claude Models on Google Cloud (Google managed) 所提供的模型设�
 
 Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可以通过创建客户端时传入的区域值来选择其中一种。在 cURL 请求中，端点类型决定了主机以及 URL 中的 `locations` 段。
 
-| 端点类型       | 区域值                  | 主机                                                                         |
-| ---------- | -------------------- | -------------------------------------------------------------------------- |
-| **全局**（推荐） | `"global"`           | `aiplatform.googleapis.com`                                                |
-| **多区域**    | `"us"` 或 `"eu"`      | `aiplatform.us.rep.googleapis.com`<br />`aiplatform.eu.rep.googleapis.com` |
-| **区域**     | 某个区域，例如 `"us-east5"` | `{region}-aiplatform.googleapis.com`                                       |
+| 端点类型 | 区域值 | 主机 |
+| ----- | ----- | ----- |
+| **全局**（推荐） | `"global"` | `aiplatform.googleapis.com` |
+| **多区域** | `"us"` 或 `"eu"` | `aiplatform.us.rep.googleapis.com`<br />`aiplatform.eu.rep.googleapis.com` |
+| **区域** | 某个区域，例如 `"us-east5"` | `{region}-aiplatform.googleapis.com` |
 
 这些端点类型的区别在于请求的发送目的地：
 
@@ -346,7 +351,7 @@ Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可
 区域端点仅提供 Claude Sonnet 4.6 及更早的模型。对于更新的模型，请使用全局或多区域端点。
 
 <Note>
-  多区域和区域端点的溢价仅适用于 Claude Sonnet 4.5（已弃用）及更高版本的模型。有关保留原有定价的模型，请参阅[云平台定价](/docs/about-claude/pricing#cloud-platform-pricing)。对于区域端点，溢价反映了专用区域容量的基础设施成本。
+  多区域和区域端点的溢价仅适用于 Claude 4.5 及更高版本的模型（请参阅[云平台定价](/docs/about-claude/pricing#cloud-platform-pricing)）。对于区域端点，溢价反映了专用区域容量的基础设施成本。
 </Note>
 
 以下示例使用 `us` 多区域端点。高亮的行用于设置区域。有关在全局端点上的完整请求，请参阅[发起请求](/docs/build-with-claude/claude-models-on-google-cloud/google-managed#accessing-vertex-ai)。
@@ -405,11 +410,14 @@ Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可
   	"github.com/anthropics/anthropic-sdk-go/v2"
   	"github.com/anthropics/anthropic-sdk-go/v2/vertex"
   )
-  // ...
+
+  func main() {
   	// 多区域标识符："us" 或 "eu"
   	client := anthropic.NewClient(
   		vertex.WithGoogleAuth(context.Background(), "us", "MY_PROJECT_ID"),
   	)
+  	// ...
+  }
   ```
 
   ```java Java
@@ -433,9 +441,9 @@ Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可
   ```
 
   ```php PHP
-  use Anthropic\Vertex;
+  use Anthropic\Vertex\Client;
 
-  $client = Vertex\Client::fromEnvironment(
+  $client = Client::fromEnvironment(
       region: 'us', // Multi-region identifier: "us" or "eu"
       projectId: 'MY_PROJECT_ID',
   );
@@ -474,7 +482,7 @@ Claude Models on Google Cloud (Google managed) 支持的功能包括：
 
 * [结构化输出](/docs/build-with-claude/structured-outputs)
 
-* 在[支持的模型](/docs/build-with-claude/fast-mode#feature-availability)上使用["快 mode"（快速模式）](/docs/build-with-claude/fast-mode)
+* 在[支持的模型](/docs/build-with-claude/fast-mode#feature-availability)上使用["Fast mode"（快速模式）](/docs/build-with-claude/fast-mode)
 
 [功能概览](/docs/build-with-claude/overview)列出了所有功能。每个功能的页面会显示 Claude Models on Google Cloud (Google managed) 是否支持该功能。
 
@@ -511,9 +519,9 @@ Claude Models on Google Cloud (Google managed) 为以下模型提供 [1M 令牌�
 * Claude Sonnet 4.6
 * Claude Haiku 5.5
 
-其他 Claude 模型的上下文窗口为 200k 令牌，其中包括 Claude Sonnet 4.5（已弃用）和 Claude Sonnet 4（已弃用）。
+其他 Claude 模型的上下文窗口为 200k 令牌。
 
-Agent 平台 将请求负载限制为 30 MB。当您发送大型文档或大量图像时，可能会在达到令牌限制之前先达到此限制。
+Agent Platform 将请求负载限制为 30 MB。当您发送大型文档或大量图像时，可能会在达到令牌限制之前先达到此限制。
 
 ## 计费、速率限制和日志记录
 
@@ -527,11 +535,11 @@ Google Cloud 会就 Claude Models on Google Cloud (Google managed) 向您开具�
 
 ### 数据保留
 
-Google Cloud 负责管理 Claude Models on Google Cloud (Google managed) 的数据处理。有关详细信息，请参阅 [Agent 平台 和零数据保留](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance)。
+Google Cloud 负责管理 Claude Models on Google Cloud (Google managed) 的数据处理。有关详细信息，请参阅 [Agent Platform 和零数据保留](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance)。
 
 ### 监控和日志记录
 
-要记录 Claude Models on Google Cloud (Google managed) 的提示和补全内容，请使用 Agent 平台 的[请求-响应日志记录服务](https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/request-response-logging)。
+要记录 Claude Models on Google Cloud (Google managed) 的提示和补全内容，请使用 Agent Platform 的[请求-响应日志记录服务](https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/request-response-logging)。
 
 Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您了解自己的活动并调查可能的滥用行为。
 
@@ -599,14 +607,16 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
       import (
       	"context"
 
-      	"github.com/anthropics/anthropic-sdk-go/v2"
       	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
       )
-      // ...
+
+      func main() {
       	client, err := googlecloud.NewClient(context.Background(), googlecloud.ClientConfig{})
       	if err != nil {
       		panic(err)
       	}
+      	// ...
+      }
       ```
 
       ```java Java
@@ -689,11 +699,14 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
       	"github.com/anthropics/anthropic-sdk-go/v2"
       	"github.com/anthropics/anthropic-sdk-go/v2/vertex"
       )
-      // ...
-      	// 使用默认的 Google Cloud 凭据
+
+      func main() {
+      	// 使用 Application Default Credentials（应用默认凭据）。参数：context、区域、项目 ID。
       	client := anthropic.NewClient(
       		vertex.WithGoogleAuth(context.Background(), "global", "MY_PROJECT_ID"),
       	)
+      	// ...
+      }
       ```
 
       ```java Java
@@ -716,9 +729,9 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
       ```
 
       ```php PHP
-      use Anthropic\Vertex;
+      use Anthropic\Vertex\Client;
 
-      $client = Vertex\Client::fromEnvironment(
+      $client = Client::fromEnvironment(
           region: 'global',
           projectId: 'MY_PROJECT_ID',
       );
@@ -754,12 +767,12 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
     探索 Claude 的功能。
   </Card>
 
-  <Card title="Agent 平台 上的 Anthropic Claude 模型" icon="book" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude">
+  <Card title="Agent Platform 上的 Anthropic Claude 模型" icon="book" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude">
     查看每个区域提供哪些 Claude 模型及其停用日期。
   </Card>
 
-  <Card title="Agent 平台 文档" icon="book" href="https://cloud.google.com/vertex-ai/docs">
-    阅读 Google Cloud’s Agent 平台 文档。
+  <Card title="Agent Platform 文档" icon="book" href="https://cloud.google.com/vertex-ai/docs">
+    阅读 Google Cloud’s Agent Platform 文档。
   </Card>
 
   <Card title="Claude 模型的全局端点" icon="link" href="https://cloud.google.com/blog/products/ai-machine-learning/global-endpoint-for-claude-models-generally-available-on-vertex-ai">

@@ -358,8 +358,25 @@
           "slug": "build-with-claude/claude-in-microsoft-foundry"
         },
         {
-          "label": "Google Cloud",
+          "label": "概览",
           "slug": "build-with-claude/claude-models-on-google-cloud/overview"
+        },
+        {
+          "label": "Anthropic managed",
+          "slug": "build-with-claude/claude-models-on-google-cloud/anthropic-managed"
+        },
+        {
+          "label": "Google managed",
+          "slug": "build-with-claude/claude-models-on-google-cloud/google-managed"
+        }
+      ]
+    },
+    {
+      "label": "API 错误处理",
+      "links": [
+        {
+          "slug": "api/handle-errors",
+          "label": "处理错误"
         }
       ]
     }
@@ -650,6 +667,15 @@
           "slug": "build-with-claude/claude-models-on-google-cloud/anthropic-managed"
         }
       ]
+    },
+    {
+      "label": "自托管沙箱",
+      "links": [
+        {
+          "slug": "managed-agents/self-hosted-sandboxes-per-session",
+          "label": "每个会话运行一个沙箱"
+        }
+      ]
     }
   ],
   "manage": [
@@ -687,6 +713,14 @@
         {
           "label": "Verification Portal 链接",
           "slug": "manage-claude/user-profiles-verification-portal"
+        },
+        {
+          "label": "概览",
+          "slug": "manage-claude/oauth-apps/overview"
+        },
+        {
+          "label": "端点与参数",
+          "slug": "manage-claude/oauth-apps/endpoints-and-parameters"
         }
       ]
     },
@@ -757,15 +791,20 @@
       ]
     },
     {
+      "label": "数据处理方式",
+      "links": [
+        {
+          "label": "API 与数据保留",
+          "slug": "manage-claude/api-and-data-retention"
+        }
+      ]
+    },
+    {
       "label": "数据与合规",
       "links": [
         {
           "label": "数据驻留",
           "slug": "manage-claude/data-residency"
-        },
-        {
-          "label": "API 与数据保留",
-          "slug": "manage-claude/api-and-data-retention"
         },
         {
           "label": "访问透明度",
@@ -823,6 +862,112 @@
         {
           "label": "常见问题",
           "slug": "manage-claude/compliance-faq"
+        }
+      ]
+    },
+    {
+      "label": "企业前沿安全防护（EFS）",
+      "links": [
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/customer-managed-keys",
+          "label": "使用客户管理密钥"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/customer-owned-storage",
+          "label": "客户自有存储"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/external-storage",
+          "label": "设置客户自有存储"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/external-storage-manage",
+          "label": "管理客户自有存储"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/faq",
+          "label": "Enterprise Frontier Safeguards 常见问题"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/flagged-cases",
+          "label": "审查 Safety Case"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency",
+          "label": "Human Review 和访问透明度"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/overview",
+          "label": "Enterprise Frontier Safeguards"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/safety-case-files",
+          "label": "Safety Case 文件"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/safety-cases-api",
+          "label": "Safety Cases API"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock",
+          "label": "Amazon Bedrock 上的 Enterprise Frontier Safeguards"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/setup-claude-models-on-google-cloud-anthropic-managed",
+          "label": "在 Claude Models on Google Cloud (Anthropic managed) 上设置 Enterprise Frontier Safeguards"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws",
+          "label": "在 Claude Platform on AWS 上设置 Enterprise Frontier Safeguards"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/setup-console",
+          "label": "在 Claude Platform 上设置 Enterprise Frontier Safeguards"
+        },
+        {
+          "slug": "manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform",
+          "label": "Google Cloud's Agent Platform 上的 Enterprise Frontier Safeguards"
+        }
+      ]
+    },
+    {
+      "label": "OAuth 应用与关联计费",
+      "links": [
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing",
+          "label": "Linked billing"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/credential-for-each-customer",
+          "label": "为每个客户使用单独的凭据"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/errors",
+          "label": "Linked billing 错误"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer",
+          "label": "关联客户并向其计费"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/link-button",
+          "label": "Link your Claude organization 按钮"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/manage-customers",
+          "label": "管理已关联的客户"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/set-up-your-app",
+          "label": "为 Linked billing 设置您的应用"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/test-and-publish",
+          "label": "测试并发布您的应用"
+        },
+        {
+          "slug": "manage-claude/oauth-apps/linked-billing/what-your-customers-see",
+          "label": "您的客户会看到什么"
         }
       ]
     }
@@ -961,6 +1106,50 @@
         {
           "label": "模型概览",
           "slug": "models/overview"
+        },
+        {
+          "label": "Claude Fable 5.1",
+          "slug": "models/fable-5-1/overview"
+        },
+        {
+          "label": "Claude Fable 5",
+          "slug": "models/fable-5/overview"
+        },
+        {
+          "label": "Claude Opus 5",
+          "slug": "models/opus-5/overview"
+        },
+        {
+          "label": "Claude Sonnet 5",
+          "slug": "models/sonnet-5/overview"
+        },
+        {
+          "label": "Claude Opus 4.8",
+          "slug": "models/opus-4-8/overview"
+        },
+        {
+          "label": "Claude Opus 4.7",
+          "slug": "models/opus-4-7/overview"
+        },
+        {
+          "label": "Claude Opus 4.6",
+          "slug": "models/opus-4-6/overview"
+        },
+        {
+          "label": "Claude Sonnet 4.6",
+          "slug": "models/sonnet-4-6/overview"
+        },
+        {
+          "label": "Claude Opus 4.5",
+          "slug": "models/opus-4-5/overview"
+        },
+        {
+          "label": "Claude Sonnet 4.5",
+          "slug": "models/sonnet-4-5/overview"
+        },
+        {
+          "label": "Claude Haiku 4.5",
+          "slug": "models/haiku-4-5/overview"
         },
         {
           "label": "Claude Fable 5.2",

@@ -347,6 +347,8 @@ event: error
 data: {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}
 ```
 
+如果您使用 SDK，您的代码不会收到此事件。SDK 会结束流，读取流的代码会改为收到一个错误。要处理这种情况，请参阅[处理流中的错误](/docs/api/handle-errors#handle-an-error-in-a-stream)。
+
 ### 其他事件
 
 根据[版本控制策略](/docs/api/versioning)，可能会添加新的事件类型，您的代码应当能够妥善处理未知的事件类型。
@@ -1554,10 +1556,6 @@ data: {"type":"message_stop"}
     通过 `thinking_delta` 和 `signature_delta` 事件流式传输思考输出。
   </Card>
 
-  <Card title="客户端 SDK" icon="code" href="/docs/cli-sdks-libraries/overview">
-    使用官方 SDK，它们会为您处理流式传输、累积和重新连接。
-  </Card>
-
   <Card title="批处理" icon="stack" href="/docs/build-with-claude/batch-processing">
     当您不需要实时响应时，异步处理大量请求。
   </Card>
@@ -1573,9 +1571,9 @@ data: {"type":"message_stop"}
 
 * 可用性：可用
 
-| 状态             | 云平台                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 可用             | Claude API, [Amazon Bedrock](/docs/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](/docs/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](/docs/build-with-claude/claude-in-microsoft-foundry) |
-| 可用<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](/docs/build-with-claude/claude-on-amazon-bedrock-legacy)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 状态 | 云平台 |
+| ----- | ----- |
+| 可用 | Claude API, [Amazon Bedrock](/docs/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](/docs/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](/docs/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](/docs/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](/docs/build-with-claude/claude-in-microsoft-foundry) |
+| 可用<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](/docs/build-with-claude/claude-on-amazon-bedrock-legacy) |
 
 1. Amazon Bedrock 的 `bedrock-runtime` 端点不以普通服务器发送事件的形式进行流式传输。
