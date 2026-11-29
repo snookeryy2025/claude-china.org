@@ -57,6 +57,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  if (slug.length === 1 && slug[0] === 'home') return {};
   const file = toFile(slug);
   try { const { data } = matter(await fs.readFile(file, 'utf8')); return { title: data.title || slug.at(-1) }; } catch { return {}; }
 }

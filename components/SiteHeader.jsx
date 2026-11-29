@@ -6,7 +6,7 @@ export function SiteHeader({ activeSection, home }) {
   return <>
     <div className="site-top-disclaimer" role="note">本站为独立教程与指南网站，仅提供学习参考内容，不提供任何服务，与 Anthropic 官方不存在隶属或关联关系。</div>
     <header className="site-header">
-      <Link className="site-brand" href="/docs/home"><span className="anthropic-mark" aria-hidden="true">✳</span><span>Claude 中文使用教程</span></Link>
+      <Link className="site-brand" href="/docs/home">Claude 中国</Link>
       <nav className="site-nav" aria-label="主导航">{topSections.map(item=><Link className={!home && activeSection === item.key?'selected':''} aria-current={!home && activeSection===item.key?'page':undefined} href={item.href} key={item.key}>{item.label}</Link>)}
         <details className={`resources-menu${!home && isResource?' selected':''}`}><summary>资源 <span aria-hidden="true">⌄</span></summary><div>{resourceSections.map(item=><Link key={item.key} className={!home && activeSection===item.key?'selected':''} href={item.href}>{item.label}</Link>)}</div></details>
       </nav>
