@@ -1,6 +1,6 @@
 import { getDocPages } from '@/lib/doc-pages';
 
-const siteUrl = 'https://claude-china.org';
+const siteUrl = 'https://www.claude-china.org';
 
 export default async function sitemap() {
   const pages = await getDocPages();
